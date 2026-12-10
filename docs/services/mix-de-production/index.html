@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mix de production – prototype</title>
+<meta name="claude:search" content="Prototype interactif du service Mix de production de l’Observatoire Enedis, avec trois onglets : Synthèse (graphique Sankey du parc raccordé et des projets en attente), Installations raccordées et Projets en attente (graphiques en colonnes par filière, modalité et puissance). Filtres, curseur de période, infobulles et menus d’export, données Enedis Open Data.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,400,0..1,0&display=block" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<style>/*
+VOICE  : reprise fidèle du DS de l'Observatoire (OFTE) — prototype de service, pas de création graphique.
+IDEA   : la page Mix de production telle que livrée, avec données Enedis réelles.
+PICTURE: les graphiques du Mix (Sankey sur la Synthèse, colonnes empilées sur les onglets).
+COLOUR : tokens DS — BleuEnedis #1423dc, fg #101014, fg-muted #3b3c45, bordures #daddfc.
+TYPE   : Public Sans (Enedis Bold remplacée par Public Sans Bold), icônes Material Symbols.
+*/
+:root{--b:#1423dc;--b6:#0f1aa4;--fg:#101014;--mu:#3b3c45;--mu2:#60616c;--bd:#daddfc;--bg1:#f6f6fe;--bg2:#eceeff;--grid:#dadcfc;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font-family:"Public Sans",system-ui,sans-serif;color:var(--fg);background:linear-gradient(#f6f6fe,#eef0fd 70%);font-size:14px;overflow-x:clip}
+button{font-family:inherit}
+.ms{font-family:"Material Symbols Outlined";font-weight:normal;font-style:normal;font-size:16px;line-height:1;display:inline-block;vertical-align:middle;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 20;user-select:none}
+.ms.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+/* navigation principale */
+.nav{display:flex;align-items:center;justify-content:space-between;padding:20px 40px;background:#fff;box-shadow:0 1px 0 #eceefc;position:relative;z-index:5}
+.logo{display:flex;align-items:center;gap:8px;color:var(--b);text-decoration:none}.logo b{font-size:13px;line-height:15px;display:block}.logo i{font-style:normal;font-size:9px;font-weight:700}
+.psw{position:relative}
+.srch{display:flex;align-items:center;gap:4px;padding:4px;border:1px solid var(--bd);border-radius:8px;font-size:13px;background:#fff;box-shadow:0 4px 20px rgba(0,11,131,.07)}.srch .q{padding:11px 12px;display:flex;align-items:center;gap:6px;color:var(--b)}
+/* Nav/PlaceSwitch (fermé) */
+.pl{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border:0;border-radius:4px;background:transparent;color:#3c5214;font-size:13px;line-height:16px;cursor:pointer}
+.pl:hover{background:var(--bg1)}.pl[aria-expanded="true"]{background:var(--bg2)}.pl .ms{font-size:12px;color:#5a7b1e}.pl .pn{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srch kbd{background:var(--bg2);border-radius:4px;padding:1px 5px;font:11px inherit;color:var(--b)}
+.nav nav{display:flex;gap:28px;color:var(--b);font-weight:600;font-size:13px}.nav nav a{display:flex;align-items:center;gap:4px}
+main{max-width:1440px;margin:0 auto;padding:0 40px 48px}
+/* context navigation */
+.bc{padding:20px 0;font-size:13px;color:var(--b);display:flex;align-items:center;gap:6px}.bc a{color:var(--b);text-decoration:none}.bc .cur{color:var(--fg)}
+.bc .pt{font-size:11px;font-weight:600;background:var(--bg2);border-radius:4px;padding:2px 6px}
+.ttl{display:flex;align-items:center;gap:24px;margin-bottom:16px}.ttl h1{font-size:24px;line-height:32px;margin:0}
+.tabs{display:flex;gap:20px}.tabs a{font-size:13px;line-height:16px;font-weight:600;color:var(--mu);padding:8px 0;cursor:pointer;text-decoration:none}.tabs a.on{color:var(--fg);box-shadow:inset 0 -1px var(--b)}.tabs a:hover{color:var(--b)}
+.act{margin-left:auto;display:flex;gap:8px;position:relative}
+/* bouton secondaire S */
+.btn{display:inline-flex;align-items:center;gap:4px;height:32px;border:1px solid var(--b);background:transparent;color:var(--b);border-radius:8px;padding:8px;font-size:13px;line-height:16px;cursor:pointer}
+.btn:hover{background:var(--bg1)}.btn .lbl{padding:0 4px}
+/* champ type Select (Télécharger / Partager) */
+.fld{display:inline-flex;align-items:center;gap:8px;height:32px;border:1px solid var(--b);border-radius:4px;padding:8px 12px;background:transparent;color:var(--b);font-size:13px;line-height:16px;cursor:pointer;white-space:nowrap}
+.fld.v{color:var(--b);justify-content:space-between;width:100%}.fld .ms{color:var(--b)}
+.fld:hover{background:var(--bg1)}.fld.open{box-shadow:0 0 0 2px #cacfff}
+/* menus déroulants (Drop list / Actions) */
+.dd{position:relative}
+.menu{position:absolute;top:calc(100% + 4px);right:0;min-width:205px;background:#fff;border:1px solid var(--bd);border-radius:8px;box-shadow:0 4px 20px rgba(5,13,105,.15);z-index:30;display:none;overflow:hidden}
+.menu.on{display:block}.menu.l{left:0;right:auto}
+.menu a{display:flex;align-items:center;gap:8px;height:48px;padding:0 16px;color:var(--b);font-size:13px;line-height:16px;text-decoration:none;cursor:pointer;white-space:nowrap}
+.menu a:hover{background:var(--bg1)}.menu hr{border:0;border-top:1px solid var(--bd);margin:0}
+.menu .soc{width:16px;text-align:center;font-weight:700;font-size:11px}
+/* liste de sélection (Select/List) */
+.panel{position:absolute;top:calc(100% + 4px);left:0;min-width:100%;width:272px;background:var(--bg1);border-radius:4px;box-shadow:0 4px 20px rgba(4,9,67,.15);z-index:30;display:none;overflow:hidden}
+.panel.on{display:block}
+.opt{display:flex;align-items:center;gap:16px;padding:16px;background:#fff;border-bottom:1px solid rgba(218,221,252,.5);font-size:13px;line-height:16px;cursor:pointer;color:var(--fg)}
+.opt:last-child{border-bottom:0}.opt:hover{background:var(--bg1)}
+/* état Active (List tem / Simple) : fond #eceeff + SemiBold ; liste simple : texte #0f1aa4 */
+.opt.sel{background:var(--bg2);font-weight:600}.panel:not(.multi) .opt.sel:not(:has(.cb)){color:var(--b6)}
+.cb{width:16px;height:16px;border-radius:3px;background:var(--bg1);border:.8px solid #cacfff;flex:none;display:flex;align-items:center;justify-content:center;transition:background .2s}
+.opt.sel .cb{background:var(--b);border-color:var(--b)}.cb .ms{font-size:12px;color:#fff;opacity:0}.opt.sel .cb .ms{opacity:1}
+.opt.pulse .cb{animation:pl .5s}@keyframes pl{50%{transform:scale(1.25)}}
+/* filtres */
+.filters{display:flex;flex-wrap:wrap;gap:16px;margin:24px 0 16px;align-items:flex-start}
+.f{display:flex;flex-direction:column;gap:8px}.f .lab{display:flex;align-items:center;gap:8px;font-size:13px;line-height:16px;color:var(--fg)}.f .lab .ms{color:var(--b)}
+.f .dd .fld.v{width:224px}
+/* segmented control toggle */
+.seg{display:inline-flex;height:32px;border:1px solid var(--b);border-radius:40px;overflow:hidden;background:transparent}
+.seg button .ms{font-size:16px;margin-right:4px}
+.seg button{border:0;background:transparent;color:var(--b);padding:8px 12px;font-size:13px;line-height:16px;cursor:pointer;border-radius:40px;white-space:nowrap}
+.seg button:hover{background:var(--bg2)}.seg button.on{background:var(--b);color:#fff}
+/* cartes */
+.box{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:20px}
+.kfs h2{font-size:15px;line-height:21px;margin:0;color:var(--mu)}.sub{font-size:13px;line-height:16px;color:var(--mu2);margin:4px 0 20px}
+.kgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}.kf{display:flex;gap:16px;align-items:flex-start}
+.kf>div{display:flex;flex-direction:column;gap:8px;padding-top:2px}.kf p{margin:0;font-size:13px;line-height:16px;color:var(--b6)}.kf b{font-size:26px;line-height:28px;color:var(--b6);display:flex;align-items:baseline;gap:4px}.kf small{font-size:16px;font-weight:400;font-family:"Public Sans",system-ui,sans-serif}
+.kic{width:56px;height:56px;border-radius:8px;background:var(--bd);display:flex;align-items:center;justify-content:center;flex:none}.kic .ms{font-size:24px;color:var(--b)}
+.src{font-size:11px;line-height:16px;color:var(--mu);margin:16px 0 0}
+/* graph card */
+.card{width:100%;border-radius:8px}.card .ct h2{color:#070d4f;line-height:1.4}.ct{display:flex;align-items:center;gap:16px;margin-bottom:12px;flex-wrap:wrap}.ct h2{font-size:18px;line-height:24px;margin:0;display:flex;align-items:center;gap:6px}.ct h2 .ms{color:var(--mu)}
+.ptag{display:inline-flex;align-items:center;gap:4px;font-size:13px;line-height:16px;color:var(--mu);background:var(--bg1);border:1px solid var(--bd);border-radius:40px;padding:4px 8px}.ptag .ms{font-size:14px}
+/* color tags (Interactive Color tag) */
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.tags button{display:inline-flex;align-items:center;gap:4px;height:22px;border:1px solid var(--b);color:var(--b);background:#fff;border-radius:40px;padding:4px 6px;font-size:11px;line-height:13px;cursor:pointer}
+.tags button:hover{background:var(--bg2)}.tags button.on{background:var(--b);color:#fff}
+.tags i{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}.tags button.on i{box-shadow:0 0 0 1px #fff}
+.ytitle{font-size:12px;line-height:16px;font-weight:600;margin:0 0 6px}
+svg text{font-family:"Public Sans",system-ui,sans-serif}
+/* range slider (Chart molecules/Range Slider + Scrollbar/Handle) */
+.rs{position:relative;height:16px;margin:14px 8px 0 72px;user-select:none;touch-action:none}
+.rs .track{position:absolute;inset:0;background:#dee0e3;border-radius:8px}
+.rs .ticks{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 5px}.rs .ticks b{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.5)}
+.rs .sel{position:absolute;top:0;height:16px;background:var(--b);border-radius:8px;cursor:grab;transition:box-shadow .15s,background .15s}
+.rs .sel .gr{position:absolute;left:50%;top:4px;width:6px;height:8px;margin-left:-3px;background:radial-gradient(circle,#fff 1px,transparent 1.3px) 0 0/3px 3px}
+.rs .sel.hv{box-shadow:0 0 0 3px #fff,0 0 10px rgba(0,0,0,.25)}
+.rs .sel.ac{background:var(--b6);box-shadow:0 0 0 3px #fff,0 0 10px rgba(0,0,0,.25);cursor:grabbing}
+.rs .h{position:absolute;top:3px;width:10px;height:10px;border-radius:50%;background:#fff;cursor:ew-resize;transition:all .12s}
+.rs .h.hv,.rs .h.ac{top:2px;width:12px;height:12px;margin-left:-1px}
+.rsl{position:relative;height:20px;margin:6px 8px 0 72px;font-size:13px;line-height:20px}
+.rsl span{position:absolute;white-space:nowrap}.rsl .mm{color:var(--mu2)}.rsl .se{color:var(--fg);font-weight:700;font-size:14px}
+/* chiffres clés sous le graphique (Key figures List) */
+.kq{font-size:12px;line-height:14px;font-weight:600;margin:24px 0 12px;padding-bottom:12px;border-bottom:1px solid var(--bd)}
+.kl{display:grid;gap:12px}
+.kc{background:rgba(255,255,255,.9);border:1px solid var(--bd);border-radius:12px;padding:16px;text-align:center;display:flex;flex-direction:column;gap:20px}.kc .kn{display:flex;flex-direction:column;gap:12px}
+.kc b{font-size:15px;line-height:21px}.kc strong{font-size:22px;line-height:24px;display:flex;justify-content:center;align-items:baseline;gap:2px}.kc strong small{font-size:18px}.kc p{font-size:13px;line-height:16px;color:var(--mu);margin:0}
+.kr{display:grid;grid-template-columns:1fr 1fr;align-items:center;background:var(--bg1);border-radius:8px;padding:16px 12px;margin-top:8px;gap:16px}.kr b{font-size:13px;line-height:1.4}.kr>div:first-child p{font-size:10.5px;line-height:16px;color:var(--mu);margin:0}.kr>div:last-child{display:flex;flex-direction:column;gap:8px}.kr>div:last-child p{font-size:12px;line-height:14px;color:var(--mu);margin:0}.kr strong{font-size:18px;line-height:24px;display:flex;align-items:center;gap:6px}
+.cf{display:flex;justify-content:space-between;align-items:flex-end;margin-top:20px;gap:16px 20px;flex-wrap:wrap}.cf>div:first-child{flex:1 1 320px}.cf .act{gap:16px;flex-wrap:wrap;margin-left:auto}.lk2{color:var(--b);font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:4px;text-decoration:none}
+.lk2 .n{font-size:11px;font-weight:400;color:var(--b6);background:var(--bg2);border-radius:999px;padding:1px 6px}
+.cf .src{margin-top:4px}
+/* views list (Select/List/View/Item) */
+.vl{margin:16px 0 0}.vl .lab{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:8px}.vl .lab .ms{color:var(--b)}
+.vrow{display:flex;gap:16px;overflow-x:auto;padding:8px 4px 8px 0}
+.vi{width:234px;height:72px;flex:none;display:flex;background:#fff;border:1px solid var(--bd);border-radius:4px;overflow:hidden;cursor:pointer;text-align:left;padding:0;align-items:stretch}
+.vi:hover{border-color:#9ea5f2}.vi.on{border-color:var(--b);box-shadow:0 0 28px rgba(20,35,220,.10)}
+.vi .pv{width:70px;background:var(--bg1);flex:none;display:flex;align-items:flex-end;justify-content:center}
+.vi .tx{padding:8px;display:flex;align-items:center;font-size:13px;line-height:16px;color:var(--fg)}.vi.on .tx{color:var(--b);font-weight:600}
+.empty{height:420px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:var(--mu);background:var(--bg1);border-radius:8px;font-size:13px}
+/* tooltip (Graph tooltip Table-Large) */
+#tip{position:fixed;pointer-events:none;background:rgba(16,16,20,.7);-webkit-backdrop-filter:blur(40px);backdrop-filter:blur(40px);box-shadow:0 4px 20px rgba(0,11,131,.07);color:#fff;font-size:14px;line-height:18px;padding:8px 12px;border-radius:12px;display:none;z-index:40}
+#tip .g{display:grid;grid-template-columns:auto auto auto;column-gap:12px;align-items:start}
+#tip .hd{font-weight:700;font-size:15px;line-height:21px}#tip .ch{font-weight:700;padding-top:2px}#tip .cv{padding-top:2px}
+#tip .lb{display:flex;gap:8px;align-items:center;white-space:nowrap}#tip .sw{width:12px;height:12px;border-radius:2px;border:1px solid var(--bd);flex:none}
+#tip .sep{grid-column:1/-1;height:1px;background:#3b3c45;margin:8px 0}#tip .gap{grid-column:1/-1;height:8px}#tip .tot{font-weight:700}
+#tip .nt{grid-column:1/-1;font-size:12px;opacity:.75;margin-top:6px}
+/* états du Sankey */
+.dim .lk,.dim .dot{opacity:.2}.dim .hl{opacity:1!important}.dot{cursor:pointer}
+.col{transition:opacity .15s}.col.muted{opacity:.7}.col .ol{display:none}.col.hov .ol{display:inline}
+.lk[data-okb].hl,.dot.hl{stroke:#fff;stroke-width:6;paint-order:stroke;stroke-linejoin:round;filter:url(#sh)}
+/* colonnes des onglets */
+.cg{transition:opacity .15s}.cg.muted{opacity:.7}.cg .ol{display:none}.cg.hov .ol{display:inline}
+/* pied de page */
+footer{background:#d6daf8;margin-top:24px;padding:40px 0}.fi{max-width:1126px;margin:0 auto;color:var(--b)}
+.news{display:flex;justify-content:space-between;align-items:center;background:#c8cdfa;border-radius:12px;padding:20px}.news b{display:block;font-size:18px}.news span{font-weight:600;font-size:13px}
+.socs{display:flex;gap:8px}.socs i{width:36px;height:36px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700}
+.fl{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:24px;padding:28px 0;border-bottom:1px solid #b9bff5}.fl div{display:flex;flex-direction:column;gap:12px;font-weight:700;font-size:13px}.fl .sm{font-weight:400;color:var(--mu)}
+.slog{font-size:13px;margin:20px 0 0}
+.btt{position:fixed;right:40px;bottom:32px;width:40px;height:40px;border:1px solid var(--b);border-radius:8px;background:#fff;color:var(--b);display:flex;align-items:center;justify-content:center}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--fg);color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;display:none;z-index:50}
+
+
+/* police Enedis (chiffres clés) */
+@font-face{font-family:"Enedis";src:url(fonts/Enedis-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+.kf b,.kc strong,.kr strong,.kfm strong{font-family:"Enedis","Public Sans",system-ui,sans-serif}
+/* Drop « Choisir un territoire » (Nav/PlaceSwitch ouvert) */
+.psp{position:absolute;top:-12px;left:-12px;width:738px;max-height:calc(100vh - 16px);display:flex;flex-direction:column;background:rgba(246,246,254,.95);-webkit-backdrop-filter:blur(40px);backdrop-filter:blur(40px);border:1px solid var(--bd);border-radius:12px;box-shadow:0 4px 20px rgba(0,11,131,.07);z-index:60}
+.psp[hidden]{display:none}
+.psh{padding:12px 16px 8px;display:flex;flex-direction:column;gap:8px;position:relative}
+.psl{margin:0;display:flex;align-items:center;gap:8px;font-size:13px;line-height:16px;color:var(--mu)}.psl .info{color:var(--b);cursor:help}
+.dtt{position:absolute;top:34px;left:16px;max-width:240px;background:rgba(16,16,20,.7);-webkit-backdrop-filter:blur(40px);backdrop-filter:blur(40px);color:#fff;font-size:13px;line-height:16px;padding:8px 12px;border-radius:8px;display:none;z-index:2}
+.psl .info:hover+.dtt,.psl .info:focus+.dtt{display:block}
+.psf{display:flex;align-items:center;gap:8px;height:48px;padding:8px;background:#fff;border:1px solid #5a7b1e;border-radius:4px}.psf>.ms{color:var(--fg);font-size:16px;margin-left:4px}
+.psf input{flex:1;border:0;outline:0;font:14px/18px "Public Sans",system-ui,sans-serif;color:var(--fg);background:transparent}.psf input::placeholder{color:#83878f}
+.ib{width:32px;height:32px;border:0;border-radius:4px;background:transparent;color:var(--fg);display:flex;align-items:center;justify-content:center;cursor:pointer}.ib:hover{background:var(--bg1)}.ib[hidden]{display:none}
+.psav{margin:0;font-size:12px;line-height:14px;color:#83878f}
+.pbc{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.pbc:empty{display:none}
+.pbc button{border:0;background:var(--bg2);border-radius:8px;padding:0 4px;font:11px/16px "Public Sans",system-ui,sans-serif;color:var(--b6);cursor:pointer;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pbc button:hover{text-decoration:underline}.pbc button.cur{font-weight:600;cursor:default;text-decoration:none}.pbc button.dis{color:#83878f;cursor:default;text-decoration:none}.pbc .ms{font-size:8px;color:var(--b6)}
+.pbc.ctx{margin-left:6px}
+.psb{overflow:auto;padding:0 16px 16px}.psb:empty{display:none}
+.pcat{display:flex;align-items:center;gap:8px;padding:16px 8px 8px 0;color:var(--b);font-size:14px;line-height:16px;font-weight:500}.pcat>.ms{font-size:16px}
+.pcat .cnt{display:inline-flex;align-items:center;gap:2px;border:0;background:rgba(77,89,239,.07);border-radius:40px;padding:0 6px;font:11px/16px "Public Sans",system-ui,sans-serif;color:var(--b6)}.pcat button.cnt{cursor:pointer}.pcat .cnt .ms{font-size:10px}
+.pcat .x{margin-left:auto;width:24px;height:24px}.pcat .x .ms{font-size:16px;color:var(--b)}.pcat .hlp{margin-left:auto;color:var(--mu2)}
+.plg{border:1px solid rgba(218,221,252,.5);border-radius:12px;overflow:hidden}
+.pi{display:flex;align-items:center;min-height:57px;background:rgba(255,255,255,.7);border-bottom:1px solid rgba(218,221,252,.5);cursor:pointer;outline:0}
+.pi:last-child{border-bottom:0}.pi:hover,.pi:focus-visible{background:#fff}.pi:focus-visible{box-shadow:inset 0 0 0 2px var(--b)}
+.pi .ic{width:56px;flex:none;display:flex;justify-content:center}.pi .ic .ms{font-size:16px;color:#5a7b1e}
+.pi .tx{flex:1;display:flex;flex-direction:column;gap:2px;padding:8px 0}.pi .ty{font-size:11px;line-height:14px;color:#5a7b1e}.pi .nm{font-size:13px;line-height:16px;color:var(--fg)}
+.pi mark{background:#ffe3a3;border-radius:3px;color:inherit;padding:0 1px}
+.pi.act{background:var(--bg2)}.pi.act .ic .ms,.pi.act .ty,.pi.act .nm{color:var(--b)}.pi.act .nm{font-weight:600}.pi .hm{margin-right:8px}
+.pi.dis{background:rgba(246,246,254,.95);cursor:default}.pi.dis .ic .ms{color:var(--mu2)}.pi.dis .ty{color:var(--mu2)}.pi.dis .nm{color:#83878f}
+.pchips{display:flex;flex-wrap:wrap;gap:8px}
+.pnone{font-size:13px;color:var(--mu);padding:16px 0 0;margin:0}
+/* graphique indisponible (maille non disponible) */
+.naph{display:none}.na .naph{display:flex}
+.naph{min-height:248px;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--bg2);border-radius:8px;padding:24px;text-align:center;color:var(--b6)}
+.naph .ms{font-size:24px;color:var(--b6)}.naph b{font-size:13px;font-weight:600}.naph p{margin:0;font-size:13px}.naph small{font-size:11px;line-height:16px}
+.naph a{color:var(--b);text-decoration:none;border-bottom:1px solid var(--b);cursor:pointer;display:inline-flex;align-items:center;gap:4px}.naph a .ms{font-size:12px;color:var(--b)}
+.card.na>:not(.ct):not(.naph):not(.cf),.kfs.na>.kgrid,.kfs.na>.sub{display:none!important}
+/* carte choroplèthe (Dataviz type / Choropleth map, Device = Side column) */
+.f[hidden]{display:none}
+.mapw{display:grid;grid-template-columns:minmax(0,715fr) minmax(0,341fr);gap:32px;align-items:start}
+.mapw svg{width:100%;height:auto;max-height:500px;display:block}
+.mapw path.z{cursor:default;transition:opacity .12s}.mapw path.z.hov{stroke-width:4;opacity:.85}
+.mside .mq{font-size:13px;line-height:16px;font-weight:600;margin:0;padding:8px 0 12px;border-bottom:1px solid var(--bd)}
+.mside .lt{font-size:11px;line-height:14px;font-weight:600;margin:20px 0 12px}
+.leg{position:relative;width:16px;margin-bottom:20px}.leg i{display:block;width:16px;height:40px}.leg i:first-of-type{border-radius:8px 8px 0 0}.leg span{min-height:0}.leg i:last-of-type{border-radius:0 0 8px 8px}
+.leg span{position:absolute;left:28px;font-size:11px;line-height:14px;font-weight:600;white-space:nowrap;transform:translateY(-50%)}.leg em{position:absolute;left:16px;width:8px;height:1px;background:var(--bd)}
+.kfm{background:var(--bg1);border-radius:12px;padding:16px;margin-top:12px}.kfm b{display:block;font-size:15px;line-height:20px}.kfm>p{margin:2px 0 0;font-size:11px;line-height:14px;color:var(--mu)}
+.kfm .num{display:flex;align-items:center;gap:8px;margin:16px 0 8px}.kfm .ar{width:24px;height:24px;border-radius:4px;background:var(--b);display:flex;align-items:center;justify-content:center}.kfm .ar .ms{color:#fff;font-size:18px}
+.kfm strong{font-size:22px;line-height:24px}.kfm strong small{font-size:18px}.kfm .ev{font-size:13px;line-height:16px;color:var(--mu);margin:0}
+#tip .mt .hd span{font-weight:400;font-size:13px}#tip .mt .rw{display:flex;align-items:center;gap:8px;margin-top:8px;white-space:nowrap}
+/* chargement */
+.ld{position:fixed;inset:0;background:rgba(246,246,254,.75);display:flex;align-items:center;justify-content:center;gap:12px;z-index:70;color:var(--b);font-size:13px}.ld[hidden]{display:none}
+.ld .sp{width:24px;height:24px;border-radius:50%;border:3px solid var(--bg2);border-top-color:var(--b);animation:spn .8s linear infinite}@keyframes spn{to{transform:rotate(360deg)}}
+
+.pbc[hidden]{display:none}
+
+.f .lab:has(+.seg){color:var(--mu)}
+
+/* ---------- navigation principale : écrans intermédiaires et mobile (Main navigation, Device = Mobile) ---------- */
+.mact{display:none}.nav nav a{cursor:pointer;white-space:nowrap}.nav nav .mb{display:none}.logo span{white-space:nowrap}
+@media(max-width:1180px){.nav{padding:20px 24px;gap:16px}.nav nav{gap:16px}.srch kbd{display:none}.pl .pn{max-width:140px}main{padding:0 24px 48px}}
+@media(max-width:959px){
+ .nav{position:sticky;top:12px;margin:12px;padding:0;flex-wrap:wrap;gap:0;background:rgba(255,255,255,.9);border:1px solid var(--bd);border-radius:6px;box-shadow:0 4px 20px rgba(0,11,131,.07);z-index:50}
+ /* flou d'arrière-plan porté par un pseudo-élément : sur .nav il deviendrait le repère des éléments fixes (barre de recherche du bas) */
+ .nav::before{content:'';position:absolute;inset:0;border-radius:inherit;-webkit-backdrop-filter:blur(40px);backdrop-filter:blur(40px);z-index:-1}
+ .nav .logo{padding:12px;flex:1}
+ .mact{display:flex;align-items:center;gap:6px;padding:0 12px}
+ .mib{width:44px;height:40px;border:0;border-radius:6px;background:transparent;color:var(--b);display:flex;align-items:center;justify-content:center;cursor:pointer}.mib .ms{font-size:24px}.mib:hover{background:var(--bg1)}
+ .nav nav{display:none;flex-basis:100%;flex-direction:column;gap:8px;padding:8px;border-top:1px solid var(--bd)}
+ .nav.open nav{display:flex}
+ .nav nav a{height:40px;padding:6px 8px 6px 12px;border-radius:6px;font-size:13px;justify-content:space-between}.nav nav a:hover{background:var(--bg1)}
+ .nav nav .dk,.nav nav .fav{display:none}.nav nav .mb{display:inline-block}
+ /* barre de recherche flottante (Combo Search Bar) en bas d'écran */
+ .psw{position:fixed;left:12px;right:64px;bottom:8px;z-index:45}
+ .srch{height:40px;padding:0;border-radius:6px;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(40px);backdrop-filter:blur(40px)}
+ .srch .q{flex:1;justify-content:center;font-weight:600;padding:0 16px 0 12px}
+ .pl{height:40px;padding:8px;gap:6px}
+ .psp{position:fixed;left:8px;right:8px;top:8px;bottom:56px;width:auto;max-height:none}
+ .btt{right:12px;bottom:8px;width:40px;height:40px;border:1px solid var(--bd);border-radius:6px;background:rgba(255,255,255,.9);box-shadow:0 4px 20px rgba(0,11,131,.07)}
+ main{padding:0 16px 72px}
+ .bc{flex-wrap:wrap;row-gap:4px}
+ .ttl{flex-wrap:wrap;gap:12px}.ttl .tabs{order:3;flex-basis:100%;overflow-x:auto;white-space:nowrap}.tabs a{flex:none}
+ .kgrid{grid-template-columns:1fr}.mapw{grid-template-columns:1fr}
+ footer{padding-bottom:72px}.fl{grid-template-columns:1fr 1fr}
+}
+@media(max-width:480px){.nav .logo span b{font-size:12px}.act .fld{padding:8px}.ttl .act .fld>:not(.ms:first-child){display:none}}
+
+/* boutons d'action en écran étroit (Télécharger, Partager, Exporter et partager) */
+@media(max-width:959px){.cf{align-items:flex-start}.cf .act{margin-left:0}.ttl .act{flex-wrap:wrap}.fi{padding:0 16px}.kr{grid-template-columns:1fr}.f.sc{margin-left:0}}
+@media(max-width:480px){.cf .act .btn .lbl{display:none}.ttl .act{margin-left:0}.menu{right:auto;left:0}}
+@media(max-width:600px){.fl{grid-template-columns:1fr}.news{flex-wrap:wrap;gap:12px}}
+
+#tip .mt .rw.tot{font-weight:700}
+.seg.enc{max-width:100%;overflow-x:auto}
+.f[hidden]{display:none!important}
+/* Key figures List, Device = Mobile : une carte par ligne, libellé à gauche, chiffre à droite */
+@media(max-width:959px){
+ .kl{grid-template-columns:1fr!important;gap:8px}
+ .kc{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center;text-align:left;padding:12px;border-radius:8px}
+ .kc b{font-size:13px;line-height:1.4}.kc .kn{gap:8px}.kc strong{justify-content:flex-start;font-size:18px}.kc strong small{font-size:15px}.kc p{font-size:12px;line-height:14px}
+ .kr{grid-template-columns:1fr 1fr;padding:16px 12px}
+}
+.panel{max-height:340px;overflow-y:auto}
+
+/* Graph tooltip, Type = Click on map */
+#ctip{position:fixed;z-index:41;min-width:147px;background:rgba(16,16,20,.7);-webkit-backdrop-filter:blur(40px);backdrop-filter:blur(40px);box-shadow:0 4px 20px rgba(0,11,131,.07);border-radius:12px;padding:8px 12px 12px;color:#fff;display:flex;flex-direction:column;gap:8px}
+#ctip[hidden]{display:none}#ctip b{font-size:15px;line-height:21px}#ctip hr{border:0;border-top:1px solid #3b3c45;margin:0}
+#ctip .rw{display:flex;align-items:center;gap:8px;font-size:14px;line-height:20px;white-space:nowrap}#ctip .sw{width:12px;height:12px;border-radius:2px;border:1px solid var(--bd)}#ctip .ev{opacity:.8;font-size:13px}
+#ctip a{display:flex;align-items:center;gap:4px;font-size:14px;line-height:20px;font-weight:500;color:#fff;cursor:pointer;padding:2px 0}#ctip a:hover{text-decoration:underline}#ctip a .ms{font-size:16px}
+.mapw path.z{cursor:pointer}
+
+/* Drop « Télécharger » (Bilan : Drop menu, Format + Button/Download) */
+.menu.dlm{padding:16px;display:none;flex-direction:column;gap:16px;min-width:300px}.menu.dlm.on{display:flex}
+.menu.dlm .f .lab{color:var(--mu)}.menu.dlm .seg{align-self:flex-start}
+.bdl{display:inline-flex;align-items:baseline;gap:4px;align-self:flex-start;border:0;border-radius:8px;background:var(--b);color:var(--bg1);padding:12px 14px;font-size:14px;line-height:16px;cursor:pointer;white-space:nowrap}
+.bdl .ms{font-size:16px;align-self:center;margin-right:4px}.bdl small{font-size:11px;color:var(--bd)}.bdl:hover{background:var(--b6)}
+</style>
+<body>
+<header class="nav"><a class="logo" href="#synthese"><svg width="56" height="52" viewBox="0 0 63 52" aria-hidden="true"><path d="M28.8 52C43.4 52 55.2 40.4 55.2 26S43.4 0 28.8 0 2.4 11.6 2.4 26 14.3 52 28.8 52Z" fill="#1423DC"/><path d="M63 23.5H51.4V30.1H63Z" fill="#82CC00"/><path d="M31.1 23.5H20.5V30.1H31.1Z" fill="#00A57A"/><path d="M52.1 23.5H30.5V30.1H52.1Z" fill="#4BC3C3"/><path d="M20.6 23.5H10V30.1H20.6Z" fill="#FFB700"/><path d="M10.6 23.5H0V30.1H10.6Z" fill="#fff"/></svg><span><b>L’Observatoire français<br>de la transition écologique</b><i>par ENEDIS</i></span></a>
+ <div class="psw"><div class="srch"><button class="pl" id="psw" aria-haspopup="dialog" aria-expanded="false"><span class="ms f">location_on</span><span class="pn" id="pswn">France</span><span class="ms">expand_more</span></button><span class="q"><span class="ms ">search</span> Rechercher <kbd>⌘ K</kbd></span></div>
+ <div class="psp" id="psp" role="dialog" aria-label="Choisir un territoire" hidden>
+  <div class="psh"><p class="psl"><label for="psi">Choisir un territoire</label><span class="ms info" id="psinfo" tabindex="0" aria-describedby="pstt">info</span><span class="dtt" id="pstt" role="tooltip">Page disponible pour les mailles : département, région ou France.</span></p>
+  <div class="psf"><span class="ms">search</span><input id="psi" type="text" autocomplete="off" placeholder="Quartier, Commune, EPCI, département, région, code postal…" aria-controls="psb"><button class="ib clr" id="psclr" aria-label="Effacer" hidden><span class="ms">close</span></button><button class="ib" id="psgeo" aria-label="Me géolocaliser" title="Me géolocaliser"><span class="ms">my_location</span></button></div>
+  <p class="psav">Disponibles : Département · Région · France</p><div class="pbc" id="psbc"></div></div>
+  <div class="psb" id="psb" role="listbox"></div></div></div>
+ <div class="mact"><button class="mib" data-nav="fav" aria-label="Mes favoris"><span class="ms">bookmarks</span></button><button class="mib" id="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mnav"><span class="ms">menu</span></button></div>
+ <nav id="mnav" aria-label="Menu principal"><a data-nav="Graphiques">Graphiques <span class="ms dk">expand_more</span><span class="ms mb">chevron_right</span></a><a data-nav="Décryptages">Décryptages</a><a data-nav="Services">Services <span class="ms dk">expand_more</span><span class="ms mb">chevron_right</span></a><a data-nav="Open Data">Open Data <span class="ms">north_east</span></a><a class="fav" data-nav="fav" aria-label="Mes favoris"><span class="ms ">bookmarks</span></a></nav></header>
+<main>
+ <div class="bc"><a href="#"><span class="ms f">home</span></a><span class="ms ">chevron_right</span><a href="#">Services</a><span class="ms ">chevron_right</span><a href="#synthese">Mix de production</a><span class="ms ">chevron_right</span><span class="cur" id="crumb">Synthèse</span><span class="pbc ctx" id="ctxbc"></span></div>
+ <div class="ttl"><h1>Mix de production</h1><div class="tabs"><a href="#synthese">Synthèse</a><a href="#installations">Installations raccordées</a><a href="#projets">Projets en attente</a></div>
+  <div class="act"><div class="dd" data-menu="dl"><button class="fld"><span class="ms ">download</span>Télécharger<span class="ms ">expand_more</span></button><div class="menu"></div></div><div class="dd" data-menu="sh"><button class="fld"><span class="ms ">share</span>Partager<span class="ms ">expand_more</span></button><div class="menu"></div></div></div></div>
+ <section data-tab="synthese">
+ <section class="box kfs"><h2>Vue d’ensemble</h2><p class="sub" id="kfoq"></p><div class="kgrid" id="kfo"></div><p class="src">Source : Enedis Open Data - au 20.10.2026 | Périmètre : France continentale, réseau exploité par Enedis</p></section>
+ <div class="filters"><div class="f"><span class="lab">Affichage<span class="ms ">info</span></span><span class="seg unit"><button data-v="mw">Puissance</button><button data-v="nb">Nombre de sites</button></span></div><div class="f"><span class="lab">Usage de la production<span class="ms ">info</span></span><div class="dd inj"><button class="fld v"><span class="v">Tous</span><span class="ms ">expand_more</span></button><div class="panel"></div></div></div><div class="f"><span class="lab">Stockage<span class="ms ">info</span></span><div class="dd sto"><button class="fld v"><span class="v">Avec et sans</span><span class="ms ">expand_more</span></button><div class="panel"></div></div></div></div>
+ <section class="box card">
+  <div class="ct"><h2>Installations de production raccordées et en attente de raccordement <span class="ms ">help</span></h2><span class="ptag"><span class="ms ">lan</span>Réseau Enedis : couverture partielle <span class="ms ">help</span></span></div>
+  <div class="tags" id="tags"><button data-s="all" class="on">Tous</button><button data-s="parc"><i style="background:#62c09a"></i>Parc raccordé</button><button data-s="fa"><i style="background:#1423dc"></i>Projets en attente</button><button data-s="in"><i style="background:#cacfff"></i>Nouveaux projets</button><button data-s="ok"><i style="background:linear-gradient(90deg,#1423dc,#62c09a)"></i>Raccordés</button><button data-s="ab"><i style="background:#eb6e3c"></i>Abandonnés</button></div>
+  <p class="ytitle" id="yt"></p>
+  <svg id="c" width="100%" viewBox="0 0 1320 470"></svg>
+  <div id="sks"></div>
+  <p class="kq" id="kfq"></p>
+  <div class="kl" style="grid-template-columns:1fr 1fr"><div class="kc"><b>Parc raccordé</b><div class="kn"><strong id="kfp"></strong><p id="kfpl"></p></div></div><div class="kc"><b>Projets en attente</b><div class="kn"><strong id="kff"></strong><p id="kffl"></p></div></div></div>
+  <div class="kr"><div><b>Projets en attente rapportés au parc raccordé</b><p>Projets en attente de raccordement divisés par le parc déjà raccordé</p></div><div><strong id="kfr"></strong><p id="kfr2"></p></div></div>
+  <div class="cf"><div><a class="lk2" href="#"><span class="ms ">bolt</span>Installations de production <span class="n">5 ›</span></a><p class="src">Source : Enedis Open Data - au 20.10.2026 | Périmètre : France continentale, réseau exploité par Enedis. Raccordés et abandonnés : estimations (hausse du parc ; sorties − raccordés).</p></div>
+  <div class="act"><button class="btn" title="Ajouter aux favoris"><span class="ms ">bookmark</span></button><div class="dd" data-menu="ex"><button class="btn"><span class="ms ">share</span><span class="lbl">Exporter et partager</span><span class="ms ">expand_more</span></button><div class="menu"></div></div></div></div>
+ </section></section>
+ <section data-tab="installations" id="cc-installations" hidden><div class="vl"><p class="lab"><span></span><span class="ms ">info</span></p><div class="vrow"></div></div><div class="filters"><div class="f"><span class="lab">Affichage<span class="ms ">info</span></span><span class="seg unit"><button data-v="mw">Puissance installée</button><button data-v="nb">Nombre d’installations</button></span></div><div class="f sc"><span class="lab">Représentation<span class="ms ">info</span></span><span class="seg rep" role="group" aria-label="Représentation"><button data-v="evo"><span class="ms">bar_chart</span>Évolution</button><button data-v="map"><span class="ms">map</span>Carte</button></span></div><div class="f"><span class="lab">Usage de la production<span class="ms ">info</span></span><div class="dd inj"><button class="fld v"><span class="v">Tous</span><span class="ms ">expand_more</span></button><div class="panel"></div></div></div><div class="f"><span class="lab">Puissance de l’installation<span class="ms ">info</span></span><div class="dd tr"><button class="fld v"><span class="v">Toutes</span><span class="ms ">expand_more</span></button><div class="panel"></div></div></div><div class="f"><span class="lab">Stockage<span class="ms ">info</span></span><div class="dd sto"><button class="fld v"><span class="v">Avec et sans</span><span class="ms ">expand_more</span></button><div class="panel"></div></div></div><div class="f maponly" hidden><span class="lab">Choisir une période<span class="ms ">info</span></span><div class="dd per"><button class="fld v"><span class="v"></span><span class="ms ">expand_more</span></button><div class="panel"></div></div></div></div>
+ <section class="box card" ><div class="ct"><h2><span class="t"></span><span class="ms ">help</span></h2><span class="ptag"><span class="ms ">lan</span>Réseau Enedis : couverture partielle <span class="ms ">help</span></span></div>
+ <div class="tags"></div><p class="ytitle"></p><div class="plot"></div><div class="sl"></div><p class="kq"></p><div class="kpi"></div><div class="cf"><div><a class="lk2" href="#"><span class="ms ">bolt</span>Installations de production <span class="n">5 ›</span></a><p class="src">Source : Enedis Open Data - au 20.10.2026 | Périmètre : France continentale, réseau exploité par Enedis</p></div>
+  <div class="act"><button class="btn" title="Ajouter aux favoris"><span class="ms ">bookmark</span></button><div class="dd" data-menu="ex"><button class="btn"><span class="ms ">share</span><span class="lbl">Exporter et partager</span><span class="ms ">expand_more</span></button><div class="menu"></div></div></div></div></section></section>
+ <section data-tab="projets" id="cc-projets" hidden><div class="vl"><p class="lab"><span></span><span class="ms ">info</span></p><div class="vrow"></div></div><div class="filters"><div class="f"><span class="lab">Affichage<span class="ms ">info</span></span><span class="seg unit"><button data-v="mw">Puissance</button><button data-v="nb">Nombre de projets</button></span></div><div class="f sc"><span class="lab">Représentation<span class="ms ">info</span></span><span class="seg rep" role="group" aria-label="Représentation"><button data-v="evo"><span class="ms">bar_chart</span>Évolution</button><button data-v="map"><span class="ms">map</span>Carte</button></span></div><div class="f"><span class="lab">Usage de la production<span class="ms ">info</span></span><div class="dd inj"><button class="fld v"><span class="v">Tous</span><span class="ms ">expand_more</span></button><div class="panel"></div></div></div><div class="f"><span class="lab">Puissance de l’installation<span class="ms ">info</span></span><div class="dd tr"><button class="fld v"><span class="v">Toutes</span><span class="ms ">expand_more</span></button><div class="panel"></div></div></div><div class="f"><span class="lab">Stockage<span class="ms ">info</span></span><div class="dd sto"><button class="fld v"><span class="v">Avec et sans</span><span class="ms ">expand_more</span></button><div class="panel"></div></div></div><div class="f maponly" hidden><span class="lab">Choisir une période<span class="ms ">info</span></span><div class="dd per"><button class="fld v"><span class="v"></span><span class="ms ">expand_more</span></button><div class="panel"></div></div></div></div>
+ <section class="box card" ><div class="ct"><h2><span class="t"></span><span class="ms ">help</span></h2><span class="ptag"><span class="ms ">lan</span>Réseau Enedis : couverture partielle <span class="ms ">help</span></span></div>
+ <div class="tags"></div><p class="ytitle"></p><div class="plot"></div><div class="sl"></div><p class="kq"></p><div class="kpi"></div><div class="cf"><div><a class="lk2" href="#"><span class="ms ">bolt</span>Projets de production en attente de raccordement <span class="n">5 ›</span></a><p class="src">Source : Enedis Open Data - au 20.10.2026 | Périmètre : France continentale, réseau exploité par Enedis</p></div>
+  <div class="act"><button class="btn" title="Ajouter aux favoris"><span class="ms ">bookmark</span></button><div class="dd" data-menu="ex"><button class="btn"><span class="ms ">share</span><span class="lbl">Exporter et partager</span><span class="ms ">expand_more</span></button><div class="menu"></div></div></div></div></section></section>
+</main>
+<footer><div class="fi"><div class="news"><div><b>Restez informés !</b><span>#ObsTransitionEcologique</span></div><div class="socs"><i>in</i><i>𝕏</i></div></div>
+ <div class="fl"><a class="logo"><svg width="56" height="52" viewBox="0 0 63 52" aria-hidden="true"><path d="M28.8 52C43.4 52 55.2 40.4 55.2 26S43.4 0 28.8 0 2.4 11.6 2.4 26 14.3 52 28.8 52Z" fill="#1423DC"/><path d="M63 23.5H51.4V30.1H63Z" fill="#82CC00"/><path d="M31.1 23.5H20.5V30.1H31.1Z" fill="#00A57A"/><path d="M52.1 23.5H30.5V30.1H52.1Z" fill="#4BC3C3"/><path d="M20.6 23.5H10V30.1H20.6Z" fill="#FFB700"/><path d="M10.6 23.5H0V30.1H10.6Z" fill="#fff"/></svg><span><b>L’Observatoire français<br>de la transition écologique</b><i>par ENEDIS</i></span></a>
+ <div><a>enedis.fr <span class="ms ">north_east</span></a><a>Qui sommes-nous ?</a><a>Contactez-nous</a></div><div class="sm"><a>Mentions légales et CGU</a><a>Politique cookies</a><a>Accessibilité : conforme à XX%</a></div><div class="sm"><a>Données personnelles</a><a>Plan du site</a></div></div>
+ <p class="slog">L’énergie est notre avenir, économisons-là !</p></div></footer>
+<a class="btt" href="#top" onclick="scrollTo({top:0,behavior:'smooth'});return false" aria-label="Haut de page"><span class="ms ">arrow_upward</span></a>
+<div id="tip"></div><div id="ctip" role="dialog" hidden></div><div id="ld" class="ld" role="status" aria-live="polite"><span class="sp"></span><span>Chargement des données…</span></div><div id="toast" class="toast"></div>
+<script>(async()=>{
+/* ---------- données (fichiers de l’artefact) ---------- */
+const [CUBE,GEO,PL]=await Promise.all(['data/cube_dep.json','data/geo.json','data/places.json'].map(u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u);return r.json()})));
+const Q=CUBE.q,NQ=Q.length;
+const FIL=[['pv','Photovoltaïque','#ffc328'],['eo','Éolien','#96cd32'],['hy','Hydraulique','#2382d2'],['bi','Bioénergies','#41a57d'],['co','Cogénération','#1d4938'],['st','Stockage','#eeb4e1'],['au','Autres','#aeb1b7']];
+const INJ=[['t','Injection totale'],['s','Injection du surplus'],['a','Autoconsommation sans injection']];
+const TRL=['Moins de 36 kVA','36 à 100 kVA','100 à 250 kVA','Plus de 250 kVA'];
+const M={parc:6,fa:8,in:10,out:12},INJK=['t','s','a'];
+const ST={synthese:{unit:'mw',inj:null,tr:null,sto:null},installations:{unit:'mw',inj:null,tr:null,sto:null,view:'hist',sel:new Set(),a:0,b:NQ-1,rep:'evo',mq:NQ-1},projets:{unit:'mw',inj:null,tr:null,sto:null,view:'hist',sel:new Set(),a:0,b:NQ-1,rep:'evo',mq:NQ-1}};
+// ligne du cube : [trimestre, département, filière, modalité, tranche, stockage (0 oui / 1 non / 2 n.d.), parc MW, parc nb, attente MW, attente nb, entrées MW, entrées nb, sorties MW, sorties nb]
+const pass=(r,s)=>!(s.inj&&!s.inj.has(INJK[r[3]]))&&(!s.tr||s.tr.has(String(r[4])))&&(!s.sto||(r[5]===0&&s.sto.has('o'))||(r[5]===1&&s.sto.has('n')));
+// agrégat : m = clé de mesure, by = null | 1 (filière) | 2 (modalité) | 3 (tranche)
+function agg(s,m,by){const n=by===1?7:by===2?3:by===3?4:1,o=Q.map(()=>new Array(n).fill(0)),c=M[m]+(s.unit==='mw'?0:1);
+ for(const r of ROWS){if(!pass(r,s))continue;o[r[0]][by?r[by+1]:0]+=r[c];}return o}
+/* ---------- territoires ---------- */
+const DEPI={},REGD={};CUBE.dep.forEach((c,i)=>{DEPI[c]=i;(REGD[CUBE.reg[i]]=REGD[CUBE.reg[i]]||[]).push(i)});
+const NOM={reg:Object.fromEntries(PL.reg),dep:Object.fromEntries(PL.dep.map(d=>[d[0],d[1]]))},DEPREG=Object.fromEntries(PL.dep.map(d=>[d[0],d[2]]));
+const AV=['dep','reg','fr'],MAILLE={fr:'France',reg:'Région',dep:'Département',epci:'EPCI',com:'Commune'};
+const FR={t:'fr',code:'FR',nom:'France'},tk=t=>t.t+':'+t.code;
+const avail=t=>t.t==='fr'||(t.t==='reg'&&!!REGD[t.code])||(t.t==='dep'&&DEPI[t.code]!=null);
+const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(_){return null}};
+let TERR=store('obs.territoire')||FR,RECENTS=(store('obs.recents')||[]).slice(0,3),ROWS=CUBE.r;
+const setRows=()=>{if(!avail(TERR)){ROWS=[];return}const ix=TERR.t==='dep'?new Set([DEPI[TERR.code]]):TERR.t==='reg'?new Set(REGD[TERR.code]):null;ROWS=ix?CUBE.r.filter(r=>ix.has(r[1])):CUBE.r};setRows();
+// branche du territoire : France › Région › Département › (EPCI | Commune)
+function chain(t){const c=[FR];if(t.t==='fr')return c;const dep=t.t==='dep'?t.code:t.dep,reg=t.t==='reg'?t.code:DEPREG[dep];
+ if(reg)c.push({t:'reg',code:reg,nom:NOM.reg[reg]});if(dep)c.push({t:'dep',code:dep,nom:NOM.dep[dep]});if(t.t==='epci'||t.t==='com')c.push(t);return c}
+// maille supérieure disponible (graphique indisponible)
+const upper=t=>{const c=chain(t).filter(avail);return c[c.length-1]};
+window.sp=v=>{const a=Math.round(Math.abs(v));return (v<-0.5?'−':'')+String(a).replace(/\B(?=(\d{3})+(?!\d))/g,' ')};
+const pct=(v,d=1)=>v.toFixed(d).replace('.',',')+' %';
+window.ql=q=>q.replace(/(\d{4})-T(\d)/,'T$2 $1');
+
+window.showTip=(e,h)=>{if(!h)return;const tip=document.getElementById('tip');tip.innerHTML=h;tip.style.display='block';const w=tip.offsetWidth,hh=tip.offsetHeight;let x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-14-w;if(y+hh>innerHeight-8)y=e.clientY-14-hh;tip.style.left=x+'px';tip.style.top=y+'px'};
+window.hideTip=()=>document.getElementById('tip').style.display='none';
+const closeCtip=()=>{const c=document.getElementById('ctip');if(c)c.hidden=true};document.addEventListener('click',e=>{if(!e.target.closest('#ctip'))closeCtip()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCtip()});addEventListener('scroll',closeCtip,{passive:true});
+const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',2200)};
+const evoTxt=(a,b)=>{if(b==null||!b||a==null)return '–';const e=(a-b)/Math.abs(b)*100;return (e>0.05?'+':e<-0.05?'−':'')+Math.abs(e).toFixed(1).replace('.',',')+' %'};
+const niceStep=r=>{const p=Math.pow(10,Math.floor(Math.log10(r)));const m=r/p;return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p};
+
+/* ---------- composants DS ---------- */
+let openEl=null;
+const closeAll=()=>{document.querySelectorAll('.menu.on,.panel.on').forEach(x=>x.classList.remove('on'));document.querySelectorAll('.fld.open').forEach(x=>x.classList.remove('open'));openEl=null};
+document.addEventListener('click',e=>{if(!e.target.closest('.dd'))closeAll()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
+function toggle(dd){const p=dd.querySelector('.menu,.panel'),f=dd.querySelector('.fld,.btn');const on=!p.classList.contains('on');closeAll();if(on){p.classList.add('on');f.classList.add('open')}}
+// menus d'action (modèle « Exporter et partager » / Rénovation énergétique)
+const SOC=`<a data-a="li"><span class="soc">in</span>LinkedIn</a><a data-a="x"><span class="soc">𝕏</span>X / Twitter</a><a data-a="bs"><span class="ms">cloud</span>Bluesky</a>`;
+const MENUS={
+ sh:`<a data-a="copy"><span class="ms">content_copy</span><span class="t">Copier le lien</span></a><hr>${SOC}<hr><a data-a="emb"><span class="ms">code</span>Intégrer sur mon site</a>`,
+ ex:`<a data-a="png"><span class="ms">download</span>Télécharger l’image PNG</a><hr><a data-a="copy"><span class="ms">content_copy</span><span class="t">Copier le lien</span></a><hr>${SOC}<hr><a data-a="data"><span class="ms">north_east</span>Voir les données</a><a data-a="emb"><span class="ms">code</span>Intégrer sur mon site</a>`};
+// Drop « Télécharger » (modèle Bilan de mon territoire) : toggle Format PDF / CSV + bouton de téléchargement du territoire courant
+let dlFmt='pdf';
+function paintDl(m){const tab=(location.hash||'#synthese').slice(1),T={synthese:'Synthèse',installations:'Installations raccordées',projets:'Projets en attente'}[tab]||'Synthèse',f=dlFmt.toUpperCase();
+ m.innerHTML=`<div class="f"><span class="lab">Format<span class="ms">info</span></span><span class="seg dlf"><button data-v="pdf" class="${dlFmt==='pdf'?'on':''}">Document PDF</button><button data-v="csv" class="${dlFmt==='csv'?'on':''}">Données CSV</button></span></div>
+ <button class="bdl" data-a="dl"><span class="ms">download</span><span class="t">${T} – ${TERR.nom}</span><small>${f}</small></button>`;
+ m.querySelectorAll('.dlf button').forEach(b=>b.onclick=e=>{e.stopPropagation();dlFmt=b.dataset.v;paintDl(m)});
+ m.querySelector('.bdl').onclick=e=>{e.stopPropagation();closeAll();toast('Prototype : téléchargement '+f+' non branché')}}
+function bindMenus(root){root.querySelectorAll('.dd[data-menu]').forEach(dd=>{const m=dd.querySelector('.menu');if(dd.dataset.menu==='dl'){m.classList.add('dlm');dd.querySelector('.fld,.btn').onclick=e=>{e.stopPropagation();paintDl(m);toggle(dd)};return}m.innerHTML=MENUS[dd.dataset.menu];
+ dd.querySelector('.fld,.btn').onclick=e=>{e.stopPropagation();toggle(dd)};
+ m.onclick=e=>{const a=e.target.closest('a');if(!a)return;e.stopPropagation();
+  if(a.dataset.a==='copy'){try{navigator.clipboard.writeText(location.href)}catch(_){}a.querySelector('.t').textContent='Lien copié';if(!a.querySelector('.ok'))a.insertAdjacentHTML('beforeend','<span class="ms ok">check</span>');return;}
+  closeAll();toast('Prototype : « '+a.textContent.trim()+' » n’est pas branché');}});}
+// liste à sélection multiple (Select/List/MultipleSelect) avec « Tout sélectionner »
+function msel(dd,opts,get,set,onChange,fem,allLab){const f=dd.querySelector('.fld'),p=dd.querySelector('.panel'),N=opts.length;
+ const lab=()=>{const v=get(),n=v?v.size:N;f.querySelector('.v').textContent=!v?(allLab||(fem?'Toutes':'Tous')):n===1?opts.find(x=>v.has(x[0]))[1]:n+(fem?' sélectionnées':' sélectionnés')};
+ const paint=()=>{const v=get();p.innerHTML=`<div class="opt all ${!v?'sel':''}" data-k="all"><span class="cb"><span class="ms">check</span></span>Tout sélectionner</div>`+opts.map(([k,l])=>`<div class="opt ${v&&v.has(k)?'sel':''}" data-k="${k}"><span class="cb"><span class="ms">check</span></span>${l}</div>`).join('');lab()};
+ f.onclick=e=>{e.stopPropagation();toggle(dd)};
+ p.onclick=e=>{e.stopPropagation();const o=e.target.closest('.opt');if(!o)return;const k=o.dataset.k;let v=get();
+  if(k==='all')v=null;else{if(!v)v=new Set([k]);else{v.has(k)?v.delete(k):v.add(k);}
+   if(v&&v.size===0)v=null;
+   if(v&&v.size===N){set(v);paint();p.querySelectorAll('.opt').forEach(x=>x.classList.add('sel','pulse'));setTimeout(()=>{set(null);paint();onChange()},450);return;}}
+  set(v);paint();onChange()};
+ dd._paint=paint;paint()}
+// liste simple (Select/List)
+function ssel(dd,opts,get,set){const f=dd.querySelector('.fld'),p=dd.querySelector('.panel');
+ const paint=()=>{const v=get();p.innerHTML=opts.map(([k,l])=>`<div class="opt ${String(v)===String(k)?'sel':''}" data-k="${k}">${l}</div>`).join('');f.querySelector('.v').textContent=opts.find(o=>String(o[0])===String(v))[1]};
+ f.onclick=e=>{e.stopPropagation();toggle(dd)};
+ p.onclick=e=>{e.stopPropagation();const o=e.target.closest('.opt');if(!o)return;set(o.dataset.k==='all'?'all':+o.dataset.k);paint();closeAll()};dd._paint=paint;paint()}
+function segm(el,get,set){el.querySelectorAll('button').forEach(b=>b.onclick=()=>{set(b.dataset.v);el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});el.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===get()))}
+// range slider avec états hover / actif du DS
+window.makeSlider=function(root,get,set,minSpan){root.innerHTML='<div class="rs"><div class="track"></div><div class="ticks"></div><div class="sel"><span class="gr"></span></div><div class="h h1"></div><div class="h h2"></div></div><div class="rsl"></div>';
+ const rs=root.querySelector('.rs'),sl=rs.querySelector('.sel'),h1=rs.querySelector('.h1'),h2=rs.querySelector('.h2'),lb=root.querySelector('.rsl');
+ rs.querySelector('.ticks').innerHTML=Q.map(()=>'<b></b>').join('');
+ const W=()=>rs.clientWidth,pos=i=>i/(NQ-1)*(W()-16);
+ const idx=x=>Math.max(0,Math.min(NQ-1,Math.round((x-8)/(W()-16)*(NQ-1))));
+ const render=()=>{const [a,b]=get(),xa=pos(a),xb=pos(b);sl.style.left=xa+'px';sl.style.width=(xb-xa+16)+'px';h1.style.left=(xa+3)+'px';h2.style.left=(xb+3)+'px';
+  const L=(i,c,x,t)=>`<span class="${c}" style="left:${x}px;transform:translateX(${t})">${ql(Q[i])}</span>`;
+  lb.innerHTML=(a>0?L(0,'mm',0,'0'):'')+(b<NQ-1?L(NQ-1,'mm',W(),'-100%'):'')+L(a,'se',xa,a===0?'0':'-10%')+L(b,'se',xb+16,b===NQ-1?'-100%':'-90%')};
+ const hv=(el,on)=>el.classList.toggle('hv',on);
+ [h1,h2,sl].forEach(el=>{el.onpointerenter=()=>hv(el,true);el.onpointerleave=()=>hv(el,false)});
+ const drag=(el,fn,cls)=>{el.onpointerdown=e=>{e.preventDefault();e.stopPropagation();el.setPointerCapture(e.pointerId);const r=rs.getBoundingClientRect(),sx=e.clientX,[s0,s1]=get();(cls||el).classList.add('ac');
+  el.onpointermove=m=>{fn(m.clientX-r.left,m.clientX-sx,s0,s1);render()};el.onpointerup=()=>{el.onpointermove=null;(cls||el).classList.remove('ac')}}};
+ drag(h1,x=>{const[,b]=get();set(Math.min(idx(x),b-minSpan),b)},null);
+ drag(h2,x=>{const[a]=get();set(a,Math.max(idx(x),a+minSpan))},null);
+ drag(sl,(x,dx,s0,s1)=>{const d=Math.round(dx/(W()-16)*(NQ-1)),n=s1-s0,a=Math.max(0,Math.min(NQ-1-n,s0+d));set(a,a+n)},null);
+ addEventListener('resize',render);return {render}};
+
+/* ---------- Synthèse : Sankey ---------- */
+window.buildAll=(s=ST.synthese)=>{const o0=0,o=Q.map(q=>({q}));for(const u of ['mw','nb']){const t={...s,unit:u};for(const m of ['parc','fa','in','out']){const a=agg(t,m,null);a.forEach((v,i)=>o[i][m+'_'+u]=v[0])}}return o};
+window.ALL=buildAll();
+const C={parc:'#62c09a',fa:'#1423dc',in:'#cacfff',ab:'#eb6e3c',ok:'#62c09a',grid:'#dadcfc',ax:'#3b3c45'};
+let unit='mw',i0=ALL.length-8,i1=ALL.length-1;const sel=new Set();
+const sp=v=>String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const sg=(v,c)=>c+fmt(v);
+const fmt=v=>sp(v)+(unit==='mw'?' MW':' installations');
+const ql=q=>q.replace(/(\d{4})-T(\d)/,'T$2 $1');
+const svg=document.getElementById('c'),tip=document.getElementById('tip');
+const G=j=>{if(j<1||j>=ALL.length)return null;const d=ALL[j],b=ALL[j-1],u=unit;const dP=d['parc_'+u]-b['parc_'+u],o=d['out_'+u],r=Math.max(0,Math.min(dP,o));return {fa:d['fa_'+u],parc:d['parc_'+u],in:d['in_'+u],ok:r,ab:Math.max(0,o-r)}};
+const evo=(j,key)=>{const a=G(j),b=G(j-4);if(!a||!b||!b[key])return '–';const e=(a[key]-b[key])/b[key]*100;const t=Math.abs(e).toFixed(1).replace('.',',')+'\u00a0%';return (e>0?'+':e<0?'−':'')+t};
+const LB={fa:['Projets en attente',C.fa,''],parc:['Parc raccordé',C.parc,''],in:['Nouveaux projets',C.in,'+'],ok:['Raccordés','linear-gradient(90deg,#1423dc,#62c09a)','+'],ab:['Abandonnés',C.ab,'−']};
+function ttable(j,keys,note){const g=G(j);if(!g)return '';const q=ql(ALL[j].q),qp=j>=4?ql(ALL[j-4].q):'';
+ let h=`<div class="g"><div class="hd"></div><div class="ch">${q}</div><div class="cv">vs ${qp}</div><div class="gap"></div>`;
+ keys.forEach((k,n)=>{const [l,c,sgn]=LB[k];if(n)h+='<div class="sep"></div>';h+=`<div class="lb"><span class="sw" style="background:${c}"></span>${l}</div><div>${sgn}${sp(g[k])}${unit==='mw'?'\u00a0MW':''}</div><div>${evo(j,k)}</div>`;});
+ if(note)h+=`<div class="nt">${note}</div>`;return h+'</div>'}
+const nice=r=>{const p=Math.pow(10,Math.floor(Math.log10(r)));const m=r/p;return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p};
+const vis=s=>sel.size===0||sel.has(s), cls=s=>'s '+(vis(s)?'':'off');
+function band(x1,a1,b1,x2,a2,b2){const m=(x1+x2)/2;return `M${x1},${a1}C${m},${a1} ${m},${a2} ${x2},${a2}L${x2},${b2}C${m},${b2} ${m},${b1} ${x1},${b1}Z`}
+function pill(x,y,txt,size,anchor){return `<g class="pill" data-x="${x}" data-y="${y}" data-a="${anchor||'middle'}"><rect rx="14.5" ry="14.5" fill="#f6f6fe" fill-opacity=".95" stroke="#daddfc"/><text font-size="15" font-weight="700" fill="#0f1aa4">${txt}</text></g>`}
+
+function draw(){
+ const D=ALL.slice(i0,i1+1),n=D.length,W=1320,H=470,L=64,R=8,T=8,AX=34,base=H-AX,lim=80,pb=46;
+ const zoom=n<=6;
+ const P=D.map(d=>d['parc_'+unit]),F=D.map(d=>d['fa_'+unit]),I=D.map(d=>d['in_'+unit]);
+ const FL=D.map((_,i)=>G(i0+i)||{ok:0,ab:0});
+ const showP=vis('parc'),showF=vis('fa'),cols=showP||showF;
+ document.getElementById('yt').textContent=unit==='mw'?'Puissance (MW)':'Nombre d’installations';
+ const slot=(W-L-R)/n,cw=Math.min(64,slot*.5),X=i=>L+slot*i+slot/2;
+ const fl=[];for(let i=1;i<n;i++)fl.push(I[i],FL[i].ab,FL[i].ok);fl.push(I[0]);
+ const vmax=Math.max(...fl),rad=v=>Math.max(4,Math.min(18,18*Math.sqrt(v/vmax)));
+ let s=`<defs><linearGradient id="gR" x1="0" x2="1"><stop offset="0" stop-color="#1423dc"/><stop offset="1" stop-color="#62c09a"/></linearGradient><filter id="sh" x="-50%" y="-20%" width="200%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#aeb1b7" flood-opacity=".5"/></filter></defs>`;
+ s+=`<rect id="hbg" x="0" y="${T}" width="0" height="${base-T}" fill="none" rx="6"/>`;
+ const links=[],dots=[],labs=[];
+ const q=i=>ql(D[i].q);
+ const addDot=(o)=>{dots.push(o);if(zoom&&vis(o.s))labs.push({x:o.x,y:o.down?o.y+o.r+13:o.y-o.r-5,v:o.lab})};
+ // tige montante/descendante entre un bord vertical (x, y1..y2) et un point (ox,oy)
+ const stem=(x,y1,y2,ox,oy)=>{const mx=(x+ox)/2;return `M${x},${y1}C${mx},${y1} ${ox},${(y1+oy)/2} ${ox},${oy}C${ox},${(y2+oy)/2} ${mx},${y2} ${x},${y2}Z`};
+ let Y,ticks=[],cut=0;
+ if(cols){
+  const p=P.map(v=>showP?v:0),f=F.map(v=>showF?v:0),tot=p.map((v,i)=>v+f[i]);
+  const maxTop=Math.max(...tot);
+  const topPad=T+lim+52;
+  if(showP){const step0=nice((maxTop-Math.min(...P))/3);cut=Math.floor(Math.min(...P)/step0)*step0;}
+  const lo=cut?pb:0,k=(base-lo-topPad)/(maxTop-cut);
+  Y=v=>cut&&v<=cut? base-pb*(v/cut) : base-lo-(v-cut)*k;
+  const step=nice((maxTop-cut)/3);
+  ticks.push(0);for(let v=cut?cut:step;Y(v)>=T+14;v+=step)ticks.push(v);
+  if(showF){const xt=X(0)-cw/2,w=slot-cw,fT0=Y(tot[0]),ox3=xt-w*.28,oy3=fT0-lim;
+   links.push({s:'in',d:stem(xt,fT0,fT0+I[0]*k,ox3,oy3),f:C.in,o:1,g:'in0'});
+   addDot({ci:0,s:'in',r:rad(I[0]),x:ox3,y:oy3,c:C.in,stroke:'#8f99ff',t:ttable(i0,['in']),g:'in0',lab:'+'+sp(I[0])});}
+  for(let i=1;i<n;i++){
+   const a=i-1,xs=X(a)+cw/2,xt=X(i)-cw/2,w=xt-xs,{ok,ab}=FL[i],j=i0+i;
+   if(showP)links.push({s:'parc',d:band(xs,Y(p[a]),base,xt,base-(base-Y(p[a])),base),f:C.parc,o:.2});
+   if(showF){
+    const fTa=Y(tot[a]),fTi=Y(tot[i]);let y=fTa;
+    const ox=xs+w*.28,oy=fTa-lim;
+    links.push({s:'ab',d:stem(xs,y,y+ab*k,ox,oy),f:C.ab,o:1,g:'ab'+i});
+    addDot({ci:a,s:'ab',r:rad(ab),x:ox,y:oy,c:C.ab,t:ttable(j,['ab'],'Estimation : sorties publiées − raccordés'),g:'ab'+i,lab:ab>=.5?'−'+sp(ab):'0'});y+=ab*k;
+    if(!showP){const ox2=xs+w*.5,oy2=fTa-lim+24;links.push({s:'ok',d:stem(xs,y,y+ok*k,ox2,oy2),f:C.ok,o:1,g:'ok'+i});
+     addDot({ci:a,s:'ok',r:rad(ok),x:ox2,y:oy2,c:C.ok,t:ttable(j,['ok'],'Estimation : hausse du parc raccordé'),g:'ok'+i,lab:'+'+sp(ok)});y+=ok*k;}
+    const remOut=Math.max(0,F[a]-(ok+ab)),remIn=Math.max(0,F[i]-I[i]);
+    links.push({s:'fa',d:band(xs,y,y+remOut*k,xt,fTi+I[i]*k,fTi+I[i]*k+remIn*k),f:C.fa,o:.2});y+=remOut*k;
+    if(showP){const yR=Y(p[i]);links.push({s:'ok',d:band(xs,y,y+ok*k,xt,yR,yR+ok*k),f:'url(#gR)',o:1,g:'okb'+i,okb:{a,i,xs,xt,t:ttable(j,['ok'],'Estimation : hausse du parc raccordé')}});if(zoom&&vis('ok'))labs.push({pill:1,x:(xs+xt)/2,y:(y+yR)/2+ok*k/2+22,v:'+'+sp(ok)});}
+    const ox3=xt-w*.28,oy3=fTi-lim;
+    links.push({s:'in',d:stem(xt,fTi,fTi+I[i]*k,ox3,oy3),f:C.in,o:1,g:'in'+i});
+    addDot({ci:i,s:'in',r:rad(I[i]),x:ox3,y:oy3,c:C.in,stroke:'#8f99ff',t:ttable(j,['in']),g:'in'+i,lab:'+'+sp(I[i])});
+   }else{ // parc seul : les raccordés arrivent d'en haut dans le parc
+    const yR=Y(p[i]),ox3=xt-w*.28,oy3=yR-lim;
+    links.push({s:'ok',d:stem(xt,yR,yR+ok*k,ox3,oy3),f:C.ok,o:1,g:'ok'+i});
+    addDot({ci:i,s:'ok',r:rad(ok),x:ox3,y:oy3,c:C.ok,t:ttable(j,['ok'],'Estimation : hausse du parc raccordé'),g:'ok'+i,lab:'+'+sp(ok)});
+   }
+  }
+ }else{ // pas de colonnes : entrées et sorties s'enchaînent sur un nœud par trimestre
+  const nodes=D.map((_,i)=>{const o=i<n-1?FL[i+1]:{ok:0,ab:0};return {in:vis('in')?I[i]:0,ab:vis('ab')?o.ab:0,ok:vis('ok')?o.ok:0}});
+  const mx=Math.max(...nodes.map(d=>Math.max(d.in,d.ab+d.ok)))||1;
+  const avail=base-T-2*lim-110,k=avail/mx,ym=(T+base)/2;
+  nodes.forEach((d,i)=>{const h=Math.max(d.in,d.ab+d.ok)*k,top=ym-h/2,x=X(i),w=slot-8,j=i0+i;
+   s+=`<rect x="${x-2}" y="${top}" width="4" height="${Math.max(h,2)}" rx="2" fill="#dadcfc"/>`;
+   if(d.in){const ox=x-w*.3,oy=top-lim;links.push({s:'in',d:stem(x-2,top,top+d.in*k,ox,oy),f:C.in,o:1,g:'in'+i});
+    addDot({ci:-1,s:'in',r:rad(I[i]),x:ox,y:oy,c:C.in,stroke:'#8f99ff',t:ttable(j,['in']),g:'in'+i,lab:'+'+sp(I[i])});}
+   if(i<n-1){const o=FL[i+1],jj=i0+i+1;
+    if(d.ab){const ox=x+w*.3,oy=top-lim;links.push({s:'ab',d:stem(x+2,top,top+d.ab*k,ox,oy),f:C.ab,o:1,g:'ab'+(i+1)});
+     addDot({ci:-1,s:'ab',r:rad(o.ab),x:ox,y:oy,c:C.ab,t:ttable(jj,['ab'],'Estimation : sorties publiées − raccordés'),g:'ab'+(i+1),lab:o.ab>=.5?'−'+sp(o.ab):'0'});}
+    if(d.ok){const yb=top+h,ox=x+w*.3,oy=yb+lim;links.push({s:'ok',d:stem(x+2,yb-d.ok*k,yb,ox,oy),f:C.ok,o:1,g:'ok'+(i+1)});
+     addDot({ci:-1,s:'ok',r:rad(o.ok),x:ox,y:oy,c:C.ok,down:1,t:ttable(jj,['ok'],'Estimation : hausse du parc raccordé'),g:'ok'+(i+1),lab:'+'+sp(o.ok)});}
+   }});
+ }
+ // grille et axe Y
+ let g='';
+ if(cols){ticks.forEach(v=>{const y=Y(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="${C.grid}"/><text x="${L-8}" y="${y+4}" text-anchor="end" font-size="11" fill="${C.ax}">${sp(v)}</text>`});
+  if(cut){const yb=base-pb/2;g+=`<path d="M${L-14},${yb+4} l8,-8 M${L-10},${yb+8} l8,-8" stroke="${C.ax}" stroke-width="1.2"/>`;}}
+ else g+=`<line x1="${L}" x2="${W-R}" y1="${base}" y2="${base}" stroke="${C.grid}"/>`;
+ s=g+s;
+ s+=links.filter(l=>vis(l.s)).map(l=>`<path class="lk" ${l.g?`data-g="${l.g}"`:''} ${l.okb?`data-okb="${l.g}"`:''} d="${l.d}" fill="${l.f}" fill-opacity="${l.o}"/>`).join('');
+ const every=Math.ceil(n/12);
+ if(cols)D.forEach((d,i)=>{const x=X(i)-cw/2,yP=showP?Y(P[i]):base,yT=Y((showP?P[i]:0)+(showF?F[i]:0)),r=Math.min(6,cw/4);
+  const top=`M${x},${yT+r}Q${x},${yT} ${x+r},${yT}L${x+cw-r},${yT}Q${x+cw},${yT} ${x+cw},${yT+r}`;
+  s+=`<g class="col" data-i="${i}"><path class="ol" d="M${x},${base}L${x},${yT+r}Q${x},${yT} ${x+r},${yT}L${x+cw-r},${yT}Q${x+cw},${yT} ${x+cw},${yT+r}L${x+cw},${base}" fill="#fff" stroke="#fff" stroke-width="6" filter="url(#sh)"/>`;
+  if(showF)s+=`<path d="${top}L${x+cw},${yP}L${x},${yP}Z" fill="${C.fa}"/>`;
+  if(showP)s+=showF?`<rect x="${x}" y="${yP}" width="${cw}" height="${base-yP}" fill="${C.parc}"/>`:`<path d="${top}L${x+cw},${base}L${x},${base}Z" fill="${C.parc}"/>`;
+  s+=`</g>`;
+  if(i%every===0||i===n-1)s+=pill(X(i),yT-24,sp(showP?P[i]:F[i]));
+});
+ D.forEach((d,i)=>{if(i%every===0||i===n-1)s+=`<text x="${X(i)}" y="${base+20}" text-anchor="middle" font-size="12" font-weight="600" fill="${C.ax}">${q(i)}</text>`});
+ if(cols&&cut){const yb=base-pb/2;D.forEach((_,i)=>{const x=X(i)-cw/2-1,w=cw+2;s+=`<path d="M${x},${yb+3} L${x+w},${yb-9} L${x+w},${yb-3} L${x},${yb+9}Z" fill="#fff"/>`});}
+ const vd=dots.map((d,k)=>({...d,k})).filter(d=>vis(d.s));
+ s+=vd.map(d=>`<circle class="dot" data-g="${d.g}" cx="${d.x}" cy="${d.y}" r="${d.r}" fill="${d.c}" stroke="${d.stroke||'#fff'}" stroke-width="1.5"/>`).join('');
+ s+=labs.map(l=>l.pill?pill(l.x,l.y,l.v):`<text x="${l.x}" y="${l.y}" text-anchor="middle" font-size="11" font-weight="400" fill="#3b3c45" paint-order="stroke" stroke="#fff" stroke-width="3">${l.v}</text>`).join('');
+ vd.sort((a,b)=>a.x-b.x).forEach((d,m)=>{const x0=m===0?L:(vd[m-1].x+d.x)/2,x1=m===vd.length-1?W-R:(d.x+vd[m+1].x)/2;d.x0=x0;d.x1=x1;
+  s+=`<rect class="hz" data-m="${m}" x="${x0}" y="${T}" width="${x1-x0}" height="${base-T}" fill="transparent"/>`;});
+ if(cols&&!vd.length)s+=`<rect class="hz" data-m="-1" x="${L}" y="${T}" width="${W-L-R}" height="${base-T}" fill="transparent"/>`;
+ svg.innerHTML=s;
+ svg.querySelectorAll('.pill').forEach(g=>{const t=g.querySelector('text'),r=g.querySelector('rect');const bb=t.getBBox();const w=bb.width+12,h=29,x=+g.dataset.x,y=+g.dataset.y;
+  r.setAttribute('x',x-w/2);r.setAttribute('y',y-h/2);r.setAttribute('width',w);r.setAttribute('height',h);t.setAttribute('x',x-bb.width/2);t.setAttribute('y',y+5.5);});
+ const show=(e,h)=>{if(!h)return;tip.innerHTML=h;tip.style.display='block';const w=tip.offsetWidth,hh=tip.offsetHeight;let x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-14-w;if(y+hh>innerHeight-8)y=e.clientY-14-hh;tip.style.left=x+'px';tip.style.top=y+'px'};
+ const hbg=svg.querySelector('#hbg');
+ const reset=()=>{svg.querySelectorAll('.col').forEach(c=>c.classList.remove('muted','hov'));svg.classList.remove('dim');svg.querySelectorAll('.hl').forEach(n=>n.classList.remove('hl'));hbg.setAttribute('fill','none')};
+ const colState=(hov,keep)=>svg.querySelectorAll('.col').forEach(c=>{const i=+c.dataset.i;c.classList.toggle('hov',i===hov);c.classList.toggle('muted',i!==hov&&i!==keep)});
+ const toSvg=e=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse())};
+ const colAt=(x,y)=>!cols?-1:D.findIndex((_,i)=>x>=X(i)-cw/2&&x<=X(i)+cw/2&&y>=Y((showP?P[i]:0)+(showF?F[i]:0))&&y<=base);
+ const colKeys=[showF&&'fa',showP&&'parc'].filter(Boolean);
+ svg.querySelectorAll('.hz').forEach(z=>{const m=+z.dataset.m,d=vd[m];
+  z.onmousemove=e=>{const p=toSvg(e),ci=colAt(p.x,p.y);reset();
+   if(ci>=0){colState(ci,-1);show(e,ttable(i0+ci,colKeys));return;}
+   let okp=null;if(showP&&showF&&vis('ok'))for(const l of links){if(!l.okb)continue;const o=l.okb;if(p.x>=o.xs&&p.x<=o.xt){const yA=Y((showP?P[o.a]:0)+F[o.a]),yI=Y((showP?P[o.i]:0)+F[o.i]),yl=yA+(yI-yA)*(p.x-o.xs)/(o.xt-o.xs);if(p.y>yl&&p.y<=base)okp=svg.querySelector(`[data-okb="${l.g}"]`);}}
+   if(okp){const o=links.find(l=>l.g===okp.dataset.okb).okb;svg.querySelectorAll('.col').forEach(c=>{const i=+c.dataset.i;c.classList.toggle('muted',i!==o.a&&i!==o.i)});
+    svg.classList.add('dim');okp.classList.add('hl');hbg.setAttribute('x',o.xs+2);hbg.setAttribute('width',o.xt-o.xs-4);hbg.setAttribute('fill',C.ok);hbg.setAttribute('fill-opacity',.14);show(e,o.t);return;}
+   if(!d){tip.style.display='none';return;}
+   if(cols)colState(-1,d.ci);svg.classList.add('dim');svg.querySelectorAll(`[data-g="${d.g}"]`).forEach(x=>x.classList.add('hl'));
+   hbg.setAttribute('x',d.x0+2);hbg.setAttribute('width',d.x1-d.x0-4);hbg.setAttribute('fill',d.c);hbg.setAttribute('fill-opacity',d.s==='ab'?.08:.18);show(e,d.t)};
+  z.onmouseleave=()=>{reset();tip.style.display='none'}});
+ drawSlider();
+ kf();
+}
+
+window.kf=function(){const d=ALL[i1],u=unit,j=i1-4;const r=d['fa_'+u]/d['parc_'+u]*100,rp=j>=0?ALL[j]['fa_'+u]/ALL[j]['parc_'+u]*100:null;
+ document.getElementById('kfq').textContent='Au '+ql(d.q);
+ document.getElementById('kfp').innerHTML=sp(d['parc_'+u])+'<small>'+(u==='mw'?' MW':'')+'</small>';
+ document.getElementById('kff').innerHTML=sp(d['fa_'+u])+'<small>'+(u==='mw'?' MW':'')+'</small>';
+ document.getElementById('kfr').textContent=pct(r);document.getElementById('kfr2').textContent=rp==null?'':pct(rp)+' au '+ql(ALL[j].q);
+ document.getElementById('kfpl').textContent=u==='mw'?'Puissance raccordée au réseau Enedis':'Installations raccordées au réseau Enedis';
+ document.getElementById('kffl').textContent=u==='mw'?'Puissance des projets en attente':'Nombre de projets en attente';};
+const SKS=makeSlider(document.getElementById('sks'),()=>[i0,i1],(a,b)=>{i0=a;i1=b;draw()},2);
+window.drawSlider=()=>SKS.render();
+document.querySelectorAll('#tags button').forEach(b=>b.onclick=()=>{const s=b.dataset.s;if(s==='all')sel.clear();else{sel.has(s)?sel.delete(s):sel.add(s);if(sel.size===5)sel.clear();}
+ document.querySelectorAll('#tags button').forEach(x=>x.classList.toggle('on',x.dataset.s==='all'?sel.size===0:sel.has(x.dataset.s)));draw()});
+// chiffres clés d'ensemble (données non filtrées)
+function overview(){const t={unit:'mw',inj:null,tr:null,sto:null},P=agg(t,'parc',1),F=agg(t,'fa',null),I=agg(t,'in',null),e=NQ-1,sum=a=>a.reduce((x,y)=>x+y,0);
+ const pe=sum(P[e]),pp=sum(P[e-4]),gw=v=>v>=1000?(v/1000).toFixed(1).replace('.',','):sp(v),gu=v=>v>=1000?'GW':'MW';
+ const K=[['bolt','Puissance raccordée',gw(pe),gu(pe)],['bolt','Puissance des projets en attente de raccordement',gw(F[e][0]),gu(F[e][0])],['electrical_services','Nouveaux projets',gw(I[e][0]),gu(I[e][0])],
+  ['trending_up','Puissance raccordée depuis le '+ql(Q[e-4]),evoTxt(pe,pp).replace(' %',''),'%'],['trending_up','Évolution de la puissance en attente depuis le '+ql(Q[e-4]),evoTxt(F[e][0],F[e-4][0]).replace(' %',''),'%'],['solar_power','Part du solaire dans la puissance raccordée',(P[e][0]/pe*100).toFixed(1).replace('.',','),'%']];
+ document.getElementById('kfo').innerHTML=K.map(k=>`<div class="kf"><span class="kic"><span class="ms f">${k[0]}</span></span><div><p>${k[1]}</p><b>${k[2]} <small>${k[3]}</small></b></div></div>`).join('');
+ document.getElementById('kfoq').textContent='Au '+ql(Q[e]);}
+
+/* ---------- Onglets : graphiques en colonnes ---------- */
+const TRC=['#0f1aa4','#1423dc','#4d59ef','#9ea5f2'];
+const MODC=['#9ea5f2','#1423dc','#070d4f'],INC=['#1d4938','#41a57d','#a6dbc4'],OUTC=['#5d5f68','#aeb1b7','#dee0e3'];
+const u_=(s,mw,nb)=>s.unit==='mw'?mw:nb;
+function VIEWS(tab){const P=tab==='installations';const m=P?'parc':'fa';
+ const base=s=>P?u_(s,'de la puissance installée','des installations'):u_(s,'de la puissance en attente','des projets en attente');
+ const unitTxt=s=>u_(s,' MW',P?'':' projets');
+ const cards=(s,items)=>`<div class="kl" style="grid-template-columns:repeat(${items.length},minmax(0,1fr))">`+items.map(x=>`<div class="kc"><b>${x[0]}</b><div class="kn"><strong>${x[1]}<small>${x[2]||''}</small></strong><p>${x[3]||''}</p></div></div>`).join('')+'</div>';
+ const hist={k:'hist',label:'Filières de production',mapTitle:P?'Carte des installations de production raccordées au réseau':'Carte des projets de production en attente de raccordement',rs:se=>({m,f:r=>r[2]===se.n}),
+  title:P?'Historique du parc de production raccordé par filière de production':'Projets en attente de raccordement par filière de production',
+  y:s=>P?u_(s,'Puissance installée en MW','Nombre d’installations'):u_(s,'Puissance des projets en attente, en MW','Nombre de projets en attente'),
+  series:FIL.map(([k,l,c],n)=>({k,l,c,n})),data:s=>{const a=agg(s,m,1);return (qi,se)=>a[qi][se.n]},
+  kpis:(s,qi)=>{const a=agg(s,m,1)[qi],t=a.reduce((x,y)=>x+y,0);return cards(s,FIL.map(([k,l],n)=>[l,sp(a[n]),unitTxt(s),pct(t?a[n]/t*100:0)+' '+base(s)]))}};
+ const power={k:'power',label:'Répartition par puissance',mapTitle:P?'Carte des installations de production raccordées par puissance':'Carte des projets en attente de raccordement par puissance',rs:se=>({m,f:r=>r[4]===se.n}),
+  title:P?'Répartition des installations de production raccordées par puissance':'Répartition des projets en attente de raccordement par puissance',
+  y:hist.y,series:[3,2,1,0].map(n=>({k:'t'+n,l:TRL[n],c:TRC[n],n})),data:s=>{const a=agg(s,m,3);return (qi,se)=>a[qi][se.n]},
+  kpis:(s,qi)=>{const a=agg(s,m,3)[qi],t=a.reduce((x,y)=>x+y,0);return cards(s,[3,2,1,0].map(n=>[TRL[n],sp(a[n]),unitTxt(s),pct(t?a[n]/t*100:0)+' '+base(s)]))}};
+ if(P)return [hist,{k:'new',label:'Nouvelles installations raccordées',flow:1,mapTitle:'Carte des nouvelles installations de production raccordées sur le trimestre',rs:se=>({m:'parc',f:r=>r[3]===se.n,delta:1}),
+  title:'Nouvelles installations de production raccordées au réseau par modalité de raccordement',y:s=>u_(s,'Puissance raccordée sur le trimestre, en MW','Installations raccordées sur le trimestre'),
+  series:INJ.map(([k,l],n)=>({k,l,c:MODC[n],n})),data:s=>{const a=agg(s,'parc',2);return (qi,se)=>qi?a[qi][se.n]-a[qi-1][se.n]:0},
+  kpis:(s,qi)=>{const a=agg(s,'parc',2),d=a[qi].map((v,n)=>v-a[qi-1][n]),t=d.reduce((x,y)=>x+y,0),j=qi-4,tp=j>0?a[j].reduce((x,y)=>x+y,0)-a[j-1].reduce((x,y)=>x+y,0):null;
+   return `<div class="kr"><div><b>Nouvelles installations raccordées</b><p>Toutes modalités d’injection : ${sp(d[0])}${unitTxt(s)} en injection totale, ${sp(d[1])}${unitTxt(s)} en surplus, ${sp(d[2])}${unitTxt(s)} sans injection</p></div><div><strong>${t>=0?'+':''}${sp(t)}${unitTxt(s)}</strong><p>raccordés sur le trimestre${tp!=null?' ('+sp(tp)+unitTxt(s)+' au '+ql(Q[j])+')':''}</p></div></div>`}},power];
+ return [hist,{k:'io',label:'Entrées et sorties de projets en attente',flow:1,single:1,mapTitle:'Carte des projets en attente, des entrées et des sorties',rs:se=>({m:se.k,f:()=>true}),
+  title:'Entrées et sorties de projets en attente de raccordement',y:s=>u_(s,'Puissance, en MW','Nombre de projets'),
+  series:[{k:'fa',l:'Projets en attente',c:'#1423dc',col:0},{k:'in',l:'Entrées',c:'#41a57d',col:1},{k:'out',l:'Sorties',c:'#aeb1b7',col:1,neg:1}],
+  data:s=>{const f=agg(s,'fa',null),i=agg(s,'in',null),o=agg(s,'out',null);return (qi,se)=>se.k==='fa'?f[qi][0]:se.k==='in'?i[qi][0]:-o[qi][0]},
+  kpis:(s,qi)=>{const f=agg(s,'fa',null)[qi][0],i=agg(s,'in',null)[qi][0],o=agg(s,'out',null)[qi][0],un=u_(s,' MW',' projets');
+   return cards(s,[['Projets en attente',sp(f),un,'projets en attente au '+ql(Q[qi])],['Entrées',sp(i),un,'nouvelles demandes sur le trimestre'],['Sorties',sp(o),un,'projets sortis sur le trimestre (mis en service ou abandonnés)']])}},
+  power,{k:'iom',label:'Entrées et sorties par modalité',flow:1,single:1,mirror:1,mapTitle:'Carte des entrées et sorties de projets en attente par modalité d’injection',rs:se=>({m:se.m,f:r=>r[3]===se.n}),
+  title:'Entrées et sorties de projets en attente par modalité d’injection',y:s=>u_(s,'Puissance, en MW','Nombre de projets'),
+  series:[...INJ.map(([k,l],n)=>({k:'i'+k,l:'Entrées ('+l.toLowerCase()+')',c:INC[n],n,m:'in'})),...INJ.map(([k,l],n)=>({k:'o'+k,l:'Sorties ('+l.toLowerCase()+')',c:OUTC[n],n,m:'out',neg:1}))],
+  data:s=>{const i=agg(s,'in',2),o=agg(s,'out',2);return (qi,se)=>se.m==='in'?i[qi][se.n]:-o[qi][se.n]},
+  kpis:(s,qi)=>{const i=agg(s,'in',2)[qi],o=agg(s,'out',2)[qi],un=u_(s,' MW',' projets');return cards(s,INJ.map(([k,l],n)=>[l,sp(i[n]),un,'nouvelles demandes, '+sp(o[n])+un+' sorties']))}},
+  {k:'sankey',label:'Parc raccordé et projets en attente',sankey:1}];}
+
+const THUMB={hist:'<rect x="14" y="30" width="14" height="30" fill="#96cd32"/><rect x="14" y="18" width="14" height="12" fill="#ffc328"/><rect x="40" y="22" width="14" height="38" fill="#96cd32"/><rect x="40" y="8" width="14" height="14" fill="#ffc328"/>',
+ new:'<rect x="10" y="14" width="10" height="46" fill="#9ea5f2"/><rect x="25" y="30" width="10" height="30" fill="#9ea5f2"/><rect x="40" y="26" width="10" height="34" fill="#9ea5f2"/><rect x="55" y="28" width="10" height="32" fill="#9ea5f2"/><rect x="10" y="48" width="55" height="12" fill="#1423dc"/>',
+ map:'<path d="M18 14l20-6 18 10 4 22-12 18-26 2-10-20z" fill="#4d59ef"/><path d="M30 26l14 2 4 14-14 6-8-10z" fill="#0f1aa4"/>',
+ power:'<rect x="14" y="10" width="16" height="50" fill="#9ea5f2"/><rect x="14" y="30" width="16" height="30" fill="#4d59ef"/><rect x="14" y="46" width="16" height="14" fill="#0f1aa4"/><rect x="40" y="18" width="16" height="42" fill="#9ea5f2"/><rect x="40" y="36" width="16" height="24" fill="#4d59ef"/><rect x="40" y="50" width="16" height="10" fill="#0f1aa4"/>',
+ io:'<rect x="10" y="12" width="8" height="34" fill="#1423dc"/><rect x="20" y="34" width="8" height="12" fill="#41a57d"/><rect x="20" y="46" width="8" height="10" fill="#aeb1b7"/><rect x="38" y="10" width="8" height="36" fill="#1423dc"/><rect x="48" y="36" width="8" height="10" fill="#41a57d"/><rect x="48" y="46" width="8" height="12" fill="#aeb1b7"/>',
+ sankey:'<rect x="10" y="34" width="10" height="26" fill="#1423dc"/><rect x="10" y="48" width="10" height="12" fill="#62c09a"/><rect x="44" y="28" width="10" height="32" fill="#1423dc"/><rect x="44" y="44" width="10" height="16" fill="#62c09a"/><path d="M20 36C32 36 32 30 44 30V44C32 44 32 50 20 50Z" fill="#cacfff"/><circle cx="16" cy="18" r="5" fill="#cacfff"/><circle cx="50" cy="14" r="4" fill="#eb6e3c"/>',
+ iom:'<rect x="14" y="10" width="14" height="30" fill="#41a57d"/><rect x="14" y="8" width="14" height="6" fill="#1d4938"/><rect x="14" y="40" width="14" height="18" fill="#aeb1b7"/><rect x="40" y="16" width="14" height="24" fill="#41a57d"/><rect x="40" y="40" width="14" height="14" fill="#aeb1b7"/>'};
+
+// la card Sankey est unique : elle vit dans la Synthèse et se déplace dans « Projets en attente » quand on y choisit cette vue
+let skHome=null;const sankeyCard=()=>{const c=document.getElementById('c').closest('.card');if(!skHome)skHome={p:c.parentNode,n:c.nextSibling};return c};
+function restoreSankey(){if(!skHome)return;const c=document.getElementById('c').closest('.card');if(c.parentNode!==skHome.p)skHome.p.insertBefore(c,skHome.n)}
+function colChart(tab){const s=ST[tab],host=document.getElementById('cc-'+tab),views=VIEWS(tab),v=views.find(x=>x.k===s.view)||views[0];
+ host.querySelector('.vrow').innerHTML=views.map(x=>`<button class="vi ${x.k===v.k?'on':''}" data-v="${x.k}"><span class="pv"><svg width="70" height="70" viewBox="0 0 70 70">${THUMB[x.k]}</svg></span><span class="tx">${x.label}</span></button>`).join('');
+ host.querySelector('.vl .lab span').textContent=views.length+' graphiques';
+ host.querySelectorAll('.vi').forEach(b=>b.onclick=()=>{s.view=b.dataset.v;s.sel=new Set();colChart(tab)});
+ if(v.sankey){host.querySelectorAll('.filters .maponly,.filters .f.sc').forEach(x=>x.hidden=true);host.querySelector('.card').hidden=true;
+  const sk=sankeyCard();host.appendChild(sk);sk.hidden=false;unit=s.unit;
+  if(!avail(TERR)){naCard(sk);return}sk.classList.remove('na');ALL=buildAll(s);draw();return}
+ restoreSankey();host.querySelector('.card').hidden=false;host.querySelectorAll('.filters .f.sc').forEach(x=>x.hidden=false);
+ const card=host.querySelector('.card'),isMap=s.rep==='map',one=isMap&&v.single;
+ host.querySelectorAll('.filters .maponly').forEach(x=>x.hidden=!isMap);
+ host.querySelectorAll('.seg.rep button').forEach(b=>b.classList.toggle('on',b.dataset.v===s.rep));
+ if(v.flow&&s.mq<1)s.mq=1;const pe=host.querySelector('.dd.per');if(pe&&pe._paint)pe._paint();
+ if(!avail(TERR)){card.querySelector('.ct h2 .t').textContent=isMap?v.mapTitle:v.title;naCard(card);return}
+ card.classList.remove('na');card.classList.toggle('ismap',isMap);
+ card.querySelectorAll('.sl,.kq,.kpi,.ytitle').forEach(x=>x.style.display=isMap?'none':'');
+ // carte des vues non additives (stock et flux mêlés) : une seule série à la fois
+ if(one&&s.sel.size!==1)s.sel=new Set([v.series[0].k]);
+ card.querySelector('.ct h2 .t').textContent=isMap?v.mapTitle:v.title;card.querySelector('.ytitle').textContent=v.y(s);
+ const vis=k=>s.sel.size===0||s.sel.has(k);
+ const tg=card.querySelector('.tags');tg.innerHTML=(one?'':`<button data-s="all" class="${s.sel.size?'':'on'}">${v.series.length>4?'Toutes':'Tous'}</button>`)+v.series.map(x=>`<button data-s="${x.k}" class="${s.sel.has(x.k)?'on':''}"><i style="background:${x.c}"></i>${x.l}</button>`).join('');
+ tg.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.s;if(one)s.sel=new Set([k]);else if(k==='all')s.sel.clear();else{s.sel.has(k)?s.sel.delete(k):s.sel.add(k);if(s.sel.size===v.series.length)s.sel.clear()}colChart(tab)});
+ if(isMap){drawMap(tab,card,v,v.series.filter(x=>vis(x.k)));return}
+ const val=v.data(s),ser=v.series.filter(x=>vis(x.k));
+ // tous les trimestres de la période choisie
+ let idx=[];for(let i=Math.max(s.a,v.flow?1:0);i<=s.b;i++)idx.push(i);
+ const W=1320,H=420,L=64,R=8,T=12,AX=30,base=H-AX,n=idx.length,ncol=Math.max(...v.series.map(x=>x.col||0))+1;
+ const st=idx.map(qi=>{const c=[...Array(ncol)].map(()=>({p:0,ng:0}));ser.forEach(x=>{const y=val(qi,x),cc=c[x.col||0];if(y>=0)cc.p+=y;else cc.ng+=y});return c});
+ let mx=Math.max(0,...st.flat().map(c=>c.p)),mn=Math.min(0,...st.flat().map(c=>c.ng));if(mx===mn)mx=1;
+ const step=niceStep((mx-mn)/4),top=Math.ceil(mx/step)*step,bot=Math.floor(mn/step)*step,Y=y=>T+(top-y)/(top-bot)*(base-T);
+ const slot=(W-L-R)/n,cw=ncol>1?Math.min(40,slot*.3):Math.min(64,slot*.5),gap=ncol>1?4:0,X=(i,c)=>L+slot*i+slot/2-(ncol*cw+(ncol-1)*gap)/2+c*(cw+gap);
+ let g='';for(let y=bot;y<=top+1e-9;y+=step){const yy=Y(y);g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="${y===0&&bot<0?'#9ea5f2':'#dadcfc'}"/><text x="${L-8}" y="${yy+4}" text-anchor="end" font-size="11" fill="#3b3c45">${sp(y)}</text>`}
+ const every=Math.ceil(n/12);let cols='',defs='';const r=8;
+ idx.forEach((qi,i)=>{let grp='';for(let c=0;c<ncol;c++){const x=X(i,c);let yp=Y(0),yn=Y(0);const segs=[];
+  (v.mirror?ser.filter(z=>(z.col||0)===c):[...ser.filter(z=>(z.col||0)===c)].reverse()).forEach(z=>{const y=val(qi,z);if(y>=0){const h=Y(0)-Y(y);segs.push(`<rect x="${x}" y="${yp-h}" width="${cw}" height="${h}" fill="${z.c}"/>`);yp-=h}});
+  ser.filter(z=>(z.col||0)===c).forEach(z=>{const y=val(qi,z);if(y<0){const h=Y(y)-Y(0);segs.push(`<rect x="${x}" y="${yn}" width="${cw}" height="${h}" fill="${z.c}"/>`);yn+=h}});
+  if(!segs.length)continue;const id=`cp${tab}${i}${c}`,rr=Math.min(r,cw/2);
+  const path=`M${x},${yp+rr}Q${x},${yp} ${x+rr},${yp}L${x+cw-rr},${yp}Q${x+cw},${yp} ${x+cw},${yp+rr}L${x+cw},${yn-(yn>Y(0)?rr:0)}`+(yn>Y(0)?`Q${x+cw},${yn} ${x+cw-rr},${yn}L${x+rr},${yn}Q${x},${yn} ${x},${yn-rr}`:`L${x},${yn}`)+'Z';
+  defs+=`<clipPath id="${id}"><path d="${yp<Y(0)?path:path}"/></clipPath>`;
+  grp+=`<path class="ol" d="${path}" fill="#fff" stroke="#fff" stroke-width="6" filter="url(#sh2)"/><g clip-path="url(#${id})">${segs.join('')}</g>`}
+  cols+=`<g class="cg" data-i="${i}">${grp}</g>`;
+  if(i%every===0||(i===n-1&&(n-1)%every>=every/2))cols+=`<text x="${L+slot*i+slot/2}" y="${base+20}" text-anchor="middle" font-size="12" font-weight="600" fill="#3b3c45">${ql(Q[qi])}</text>`});
+ const zones=idx.map((_,i)=>`<rect class="z" data-i="${i}" x="${L+slot*i}" y="${T}" width="${slot}" height="${base-T}" fill="transparent"/>`).join('');
+ const svg=card.querySelector('.plot');svg.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%"><defs><filter id="sh2" x="-50%" y="-20%" width="200%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#aeb1b7" flood-opacity=".5"/></filter>${defs}</defs>${g}${cols}${zones}</svg>`;
+ const sv=svg.querySelector('svg');
+ sv.querySelectorAll('.z').forEach(z=>{const i=+z.dataset.i,qi=idx[i];
+  z.onmousemove=e=>{sv.querySelectorAll('.cg').forEach(c=>{const on=+c.dataset.i===i;c.classList.toggle('hov',on);c.classList.toggle('muted',!on)});
+   const pq=qi-4;let h=`<div class="g"><div class="hd"></div><div class="ch">${ql(Q[qi])}</div><div class="cv">${pq>=0?'vs '+ql(Q[pq]):''}</div><div class="gap"></div>`,tot=0;
+   ser.forEach((z,k)=>{const y=val(qi,z),yp=pq>=(v.flow?1:0)?val(pq,z):null;tot+=y;if(k)h+='<div class="sep"></div>';h+=`<div class="lb"><span class="sw" style="background:${z.c}"></span>${z.l}</div><div>${sp(y)}${s.unit==='mw'?' MW':''}</div><div>${evoTxt(Math.abs(y),yp==null?null:Math.abs(yp))}</div>`});
+   if(ser.length>1&&!v.k.startsWith('io'))h+=`<div class="sep"></div><div class="lb tot">Total</div><div class="tot">${sp(tot)}${s.unit==='mw'?' MW':''}</div><div></div>`;
+   showTip(e,h+'</div>')};
+  z.onmouseleave=()=>{sv.querySelectorAll('.cg').forEach(c=>c.classList.remove('hov','muted'));hideTip()}});
+ card.querySelector('.kq').textContent='Au '+ql(Q[s.b]);card.querySelector('.kpi').innerHTML=v.kpis(s,s.b);
+ if(!card._sl)card._sl=makeSlider(card.querySelector('.sl'),()=>[s.a,s.b],(a,b)=>{s.a=a;s.b=b;colChart(tab)},2);card._sl.render();}
+
+
+/* ---------- graphique indisponible (maille non disponible sur cette page) ---------- */
+function naCard(card){card.classList.add('na');let ph=card.querySelector('.naph');if(!ph){ph=document.createElement('div');ph.className='naph';(card.querySelector('.ct')||card.querySelector('h2')).after(ph)}
+ const u=upper(TERR);ph.innerHTML=`<span class="ms">location_off</span><b>Graphique indisponible</b><p>Essayez la maille supérieure disponible : <a data-up>${u.nom}<span class="ms f">location_on</span></a></p><small>Mailles disponibles pour ce graphique pour Réseau Enedis :<br>Département · Région · France</small>`;
+ ph.querySelector('[data-up]').onclick=()=>selectTerr(u)}
+
+/* ---------- carte choroplèthe (techno de prod : SVG + d3-geo, projection conique conforme) ---------- */
+// Theme colors (variables Figma « theme-scale-1…6 ») : échelles des cartes
+const SCALES={BleuEnedis:['#daddfc','#9ea5f2','#4d59ef','#1423dc','#0f1aa4','#070d4f'],Turquoise:['#e8f7f7','#bee9e9','#85d6d6','#4bc3c3','#37a4a4','#2a7e7e'],Jaune:['#fff6e0','#ffe3a3','#ffce5c','#ffc328','#f5ab00','#805900'],
+ BleuMoyen:['#e5f1fb','#b1d4f2','#6fb1e7','#2382d2','#1f73b7','#18578c'],VertEnedis:['#f7fbef','#d5ebad','#b6dc6f','#96cd32','#5a7b1e','#3c5214'],Orange:['#fceae3','#f6c1ac','#f19f7e','#eb6e3c','#e85921','#943510'],Violet:['#efe8f8','#d9c9ee','#b89bdf','#8755c8','#743dbd','#43236c']};
+const SCALE_OF=c=>{c=(c||'').toLowerCase();for(const k in SCALES)if(SCALES[k].includes(c))return SCALES[k];return null};
+// variantes les plus contrastées de l'échelle selon le nombre de tranches (indices dans theme-scale-1…6)
+const PICK={1:[3],2:[1,5],3:[1,3,5],4:[1,2,4,5],5:[1,2,3,4,5]},pickScale=(sc,n)=>PICK[Math.max(1,Math.min(5,n))].map(i=>sc[i]);
+const PAL=SCALES.BleuEnedis.slice(1),NOD='#e9ebec',GOLD='#ffc328';
+// d3 attend des anneaux extérieurs dans le sens horaire : on corrige les géométries inversées
+const rewind=f=>{if(d3.geoArea(f)>2*Math.PI){const rv=p=>p.map(r=>r.slice().reverse());f.geometry.coordinates=f.geometry.type==='Polygon'?rv(f.geometry.coordinates):f.geometry.coordinates.map(rv)}return f};
+GEO.dep.features.forEach(rewind);GEO.reg.features.forEach(rewind);
+// agrégat cartographique : pour chaque série active, sa mesure et son filtre de lignes (v.rs), au trimestre qi
+// (« Nouvelles installations » : différence avec le trimestre précédent)
+function mapAgg(s,v,ser,qi,u,cf,nc){if(qi<0||(v.flow&&qi<1))return null;const o=[...Array(nc)].map(()=>new Float64Array(CUBE.dep.length)),defs=ser.map(se=>v.rs(se));
+ for(const r of CUBE.r){const q=r[0];if((q!==qi&&q!==qi-1)||!pass(r,s))continue;
+  for(const d of defs){if((q!==qi&&!d.delta)||!d.f(r))continue;o[cf?cf(r):0][r[1]]+=(q===qi?1:-1)*r[M[d.m]+u]}}
+ return o}
+// 5 tranches max, bornes entières arrondies (DVZ-180, DV-GEN-040)
+function breaks(vals){const v=vals.filter(x=>x>0).sort((a,b)=>a-b);if(v.length<2)return [];
+ const q=p=>v[Math.min(v.length-1,Math.floor(p*v.length))],rnd=x=>{if(x<10)return Math.max(1,Math.round(x));const p=Math.pow(10,Math.floor(Math.log10(x))-1);return Math.max(p,Math.round(x/p/5)*5*p)};
+ return [...new Set([.2,.4,.6,.8].map(p=>rnd(q(p))))].sort((a,b)=>a-b).filter(b=>b>v[0]&&b<=v[v.length-1])}
+function drawMap(tab,card,v,ser){const s=ST[tab],qi=s.mq,qp=qi-4,nb=s.unit==='nb',sm=s;
+ const reg=TERR.t==='reg'?TERR.code:TERR.t==='dep'?DEPREG[TERR.code]:null,lvl=reg?'dep':'reg';
+ const feats=reg?GEO.dep.features.filter(f=>DEPREG[f.properties.code]===reg):GEO.reg.features;
+ const zv=(code,a)=>!a?null:lvl==='dep'?a[DEPI[code]]:(REGD[code]||[]).reduce((x,i)=>x+a[i],0);
+ const tot=(lv,a)=>!a?null:lv.t==='fr'?a.reduce((x,y)=>x+y,0):lv.t==='reg'?REGD[lv.code].reduce((x,i)=>x+a[i],0):a[DEPI[lv.code]];
+ const W=715,H=500,un=nb?'':' MW',lv=chain(TERR).filter(avail);
+ // nuances de la pastille choisie (série unique) ; sinon palette bleue par défaut
+ const base=ser.length===1&&!/gradient/.test(ser[0].c)?ser[0].c:null;
+ // échelle du thème de la pastille (Theme colors) ; couleur hors thèmes : 6 tons interpolés autour d'elle
+ const SC=base?(SCALE_OF(base)||[.85,.6,.3,0,-.3,-.55].map(t=>d3.color(t>=0?d3.interpolateLab(base,'#ffffff')(t):d3.interpolateLab(base,'#101014')(-t)).formatHex())):SCALES.BleuEnedis;
+ let zs,col,lt,leg,kf,tipRows;
+ {const A=mapAgg(sm,v,ser,qi,nb?1:0,null,1),B=mapAgg(sm,v,ser,qp,nb?1:0,null,1),va=A&&A[0],vp=B&&B[0];
+  zs=feats.map(f=>({f,c:f.properties.code,n:f.properties.nom,v:zv(f.properties.code,va),p:zv(f.properties.code,vp)}));
+  const br=breaks(zs.map(z=>z.v)),nbin=br.length+1,cols=pickScale(SC,nbin);
+  // valeurs négatives (baisse du parc) : échelle divergente, tons orangés (DVZ-094)
+  const mn=Math.min(0,...zs.map(z=>z.v||0)),nb2=mn<0?(()=>{const h=-mn/2,p=Math.pow(10,Math.floor(Math.log10(h)));return [-Math.max(1,Math.round(h/p)*p)]})():null,NEG=[SCALES.Orange[5],SCALES.Orange[1]];
+  col=z=>z.v==null?NOD:z.v<0?(nb2&&z.v<nb2[0]?NEG[0]:NEG[1]):cols[br.filter(b=>z.v>=b).length];
+  lt=v.y(sm);
+  const ng=mn<0?2:0;
+  leg=`<div class="leg" style="height:${(nbin+ng)*40}px">${ng?`<i style="background:${NEG[0]}"></i><i style="background:${NEG[1]}"></i><span style="top:0">${sp(mn)}</span><em style="top:40px"></em><span style="top:40px">${sp(nb2[0])}</span><em style="top:80px"></em>`:''}${cols.map(c=>`<i style="background:${c}"></i>`).join('')}<span style="top:${ng*40}px">0</span>${br.map((b,i)=>`<em style="top:${(i+1+ng)*40}px"></em><span style="top:${(i+1+ng)*40}px">${sp(b)}</span>`).join('')}<span style="top:${(nbin+ng)*40}px">+</span></div>`;
+  const kdesc=lt.replace(/,? en MW$/,'')+(ser.length<v.series.length?' – '+ser.map(x=>x.l.toLowerCase()).join(', '):'');
+  kf=lv.map(l=>{const a=tot(l,va),b=tot(l,vp),e=b?(a-b)/b*100:null,ic=e==null||Math.abs(e)<.05?'east':e>0?'north_east':'south_east';
+   return `<div class="kfm"><b>${l.nom}</b><p>${kdesc}</p><div class="num"><span class="ar"><span class="ms">${ic}</span></span><strong>${sp(a)}<small>${un}</small></strong></div>${e==null?'':`<p class="ev">${evoTxt(a,b)} entre ${ql(Q[qp])} et ${ql(Q[qi])}</p>`}</div>`}).join('');
+  tipRows=z=>`<div class="rw"><span class="sw" style="background:${col(z)}"></span>${z.n} : <b>${sp(z.v)}${un}</b>${z.p!=null?` <span>${evoTxt(z.v,z.p)}</span>`:''}</div>`}
+ const proj=d3.geoConicConformal().center([2.454071,46.279229]).parallels([44,49]).fitExtent([[10,10],[W-10,H-10]],{type:'FeatureCollection',features:feats}),path=d3.geoPath(proj);
+ const sel=TERR.t==='dep'?zs.find(z=>z.c===TERR.code):null;
+ const svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${card.querySelector('.ct h2 .t').textContent}"><g class="zs">${zs.map((z,i)=>`<path class="z" data-i="${i}" d="${path(z.f)}" fill="${col(z)}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`).join('')}</g>${sel?`<mask id="selout-${tab}"><rect x="-50" y="-50" width="${W+100}" height="${H+100}" fill="#fff"/><path d="${path(sel.f)}" fill="#000"/></mask><path class="gold" d="${path(sel.f)}" fill="none" stroke="${GOLD}" stroke-opacity=".7" stroke-width="16" stroke-linejoin="round" mask="url(#selout-${tab})" pointer-events="none"/>`:''}</svg>`;
+ const plot=card.querySelector('.plot');plot.innerHTML=`<div class="mapw"><div class="mz">${svg}</div><div class="mside"><p class="mq">Au ${ql(Q[qi])}</p><p class="lt">${lt}</p>${leg}${kf}</div></div>`;
+ const g=plot.querySelector('.zs');
+ g.querySelectorAll('path.z').forEach(p=>{const z=zs[+p.dataset.i];
+  p.onmousemove=e=>{if(!p.classList.contains('hov')){g.querySelectorAll('.hov').forEach(x=>x.classList.remove('hov'));p.classList.add('hov');g.appendChild(p)}
+   showTip(e,`<div class="mt"><div class="hd">${ql(Q[qi])}${z.p!=null?` <span>comparé à ${ql(Q[qp])}</span>`:''}</div>${tipRows(z)}</div>`)};
+  p.onmouseleave=()=>{p.classList.remove('hov');hideTip()};
+  // Click tooltip (Graph tooltip, Type = Click on map) : reste ouvert, lien pour choisir le territoire
+  p.onclick=e=>{e.stopPropagation();hideTip();const t={t:lvl==='reg'?'reg':'dep',code:z.c,nom:z.n},cur=tk(t)===tk(TERR);
+   const ct=document.getElementById('ctip');ct.innerHTML=`<b>${z.n}</b><hr><div class="rw"><span class="sw" style="background:${col(z)}"></span>${sp(z.v)}${un}${z.p!=null?` <span class="ev">${evoTxt(z.v,z.p)} vs ${ql(Q[qp])}</span>`:''}</div>`+(cur?'':`<hr><a role="button" tabindex="0">Choisir ce territoire<span class="ms">chevron_right</span></a>`);
+   ct.hidden=false;const w=ct.offsetWidth,h=ct.offsetHeight;let x=e.clientX+12,y=e.clientY+12;if(x+w>innerWidth-8)x=e.clientX-12-w;if(y+h>innerHeight-8)y=e.clientY-12-h;ct.style.left=x+'px';ct.style.top=y+'px';
+   const l=ct.querySelector('a');if(l){l.onclick=ev=>{ev.stopPropagation();ct.hidden=true;selectTerr(t)};l.onkeydown=ev=>{if(ev.key==='Enter')l.click()}}}});}
+
+/* ---------- filtres de page ---------- */
+function bindFilters(tab,redraw){const s=ST[tab],root=document.querySelector(`[data-tab="${tab}"] .filters`);
+ segm(root.querySelector('.seg.unit'),()=>s.unit,v=>{s.unit=v;redraw()});
+ msel(root.querySelector('.dd.sto'),[['o','Avec stockage'],['n','Sans stockage']],()=>s.sto,v=>{s.sto=v},redraw,0,'Avec et sans');
+ msel(root.querySelector('.dd.inj'),INJ,()=>s.inj,v=>{s.inj=v},redraw);
+ const pe=root.querySelector('.dd.per');if(pe)ssel(pe,Q.map((q,i)=>[i,ql(q)]).reverse(),()=>s.mq,v=>{s.mq=v;redraw()});
+ const rp=root.querySelector('.seg.rep');if(rp)segm(rp,()=>s.rep,v=>{s.rep=v;redraw()});
+ const tr=root.querySelector('.dd.tr');if(tr)msel(tr,[0,1,2,3].map(i=>[String(i),TRL[i]]),()=>s.tr,v=>{s.tr=v},redraw,1);}
+bindFilters('synthese',()=>{unit=ST.synthese.unit;ALL=buildAll();draw()});
+bindFilters('installations',()=>colChart('installations'));
+bindFilters('projets',()=>colChart('projets'));
+bindMenus(document);
+
+
+/* ---------- sélecteur de territoire (Nav/PlaceSwitch + Drop « Choisir un territoire ») ---------- */
+const norm=x=>x.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[-'’]/g,' ');
+// Corse (région 94, 2A, 2B) : pas de données Enedis, listée dans « Indisponibles sur cette page »
+const IDX=[...PL.reg.map(r=>({t:'reg',code:r[0],nom:r[1],p:2e8})),...PL.dep.map(d=>({t:'dep',code:d[0],nom:d[1],p:1e8})),
+ ...PL.epci.map(e=>({t:'epci',code:e[0],nom:e[1],dep:e[2],p:e[3]})),...PL.com.map(c=>({t:'com',code:c[0],nom:c[1],dep:c[2],p:c[3]}))];
+IDX.forEach(x=>{x.k=norm(x.nom)});
+const psw=document.getElementById('psw'),psp=document.getElementById('psp'),psi=document.getElementById('psi'),psb=document.getElementById('psb'),psclr=document.getElementById('psclr');
+let more=false;
+const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+// surlignage de la saisie (accents ignorés, longueur conservée)
+const hl=(nom,qq)=>{if(!qq)return esc(nom);const k=norm(nom),i=k.indexOf(qq);if(i<0||k.length!==nom.length)return esc(nom);return esc(nom.slice(0,i))+'<mark>'+esc(nom.slice(i,i+qq.length))+'</mark>'+esc(nom.slice(i+qq.length))};
+const item=(t,qq)=>{const st=!avail(t)?'dis':tk(t)===tk(TERR)?'act':'';
+ return `<div class="pi ${st}" data-k="${tk(t)}" role="option" ${st==='dis'?'aria-disabled="true"':'tabindex="0"'} ${st==='act'?'aria-selected="true"':''}><span class="ic"><span class="ms ${st==='act'?'f':''}">${st==='dis'?'location_off':'location_on'}</span></span><span class="tx"><span class="ty">${MAILLE[t.t]}</span><span class="nm">${hl(t.nom,qq)}</span></span>${st==='act'?'<button class="btn hm" data-home><span class="ms">home</span><span class="lbl">Accueil du territoire</span></button>':''}</div>`};
+const byKey=k=>{const[t,c]=k.split(':');return t==='fr'?FR:IDX.find(x=>x.t===t&&x.code===c)||RECENTS.find(x=>tk(x)===k)};
+function bc(el,t){const c=chain(t);el.innerHTML=c.map((x,i)=>`${i?'<span class="ms">chevron_right</span>':''}<button class="${i===c.length-1?'cur':''} ${avail(x)?'':'dis'}" data-k="${tk(x)}" ${avail(x)&&i<c.length-1?'':'tabindex="-1"'} title="${esc(x.nom)}">${esc(x.nom)}</button>`).join('');
+ el.querySelectorAll('button:not(.cur):not(.dis)').forEach(b=>b.onclick=e=>{e.stopPropagation();selectTerr(byKey(b.dataset.k))})}
+function children(t){return (t.t==='fr'?IDX.filter(x=>x.t==='reg'):t.t==='reg'?IDX.filter(x=>x.t==='dep'&&DEPREG[x.code]===t.code):[]).filter(avail)}
+function paintPanel(){const pb=document.getElementById('psbc');bc(pb,TERR);pb.hidden=!!psi.value.trim();psclr.hidden=!psi.value;
+ let h='';const qq=norm(psi.value.trim());
+ if(!qq){
+  if(RECENTS.length)h+=`<div class="pcat"><span class="ms">history</span>Récents<span class="cnt">${RECENTS.length}</span><button class="ib x" data-clear aria-label="Effacer les territoires récents"><span class="ms">close</span></button></div><div class="plg">`+RECENTS.map(t=>item(t)).join('')+'</div>';
+  const ch=children(TERR);if(ch.length){const sh=more?ch:ch.slice(0,6);
+   h+=`<div class="pcat">En ${esc(TERR.nom)}<button class="cnt" data-more aria-expanded="${more}">${ch.length}<span class="ms">${more?'expand_less':'chevron_right'}</span></button></div><div class="pchips">`+sh.map(x=>`<button class="btn" data-k="${tk(x)}"><span class="lbl">${esc(x.nom)}</span></button>`).join('')+'</div>'}}
+ else{const m=IDX.filter(x=>x.k.startsWith(qq)||x.k.includes(' '+qq)||x.code.toLowerCase().startsWith(qq)).sort((a,b)=>(b.k.startsWith(qq)-a.k.startsWith(qq))||(b.p-a.p));
+  const ok=m.filter(avail),ko=m.filter(x=>!avail(x));
+  if(ok.length)h+='<div class="plg" style="margin-top:8px">'+ok.slice(0,20).map(t=>item(t,qq)).join('')+'</div>';
+  if(ko.length)h+=`<div class="pcat">Indisponibles sur cette page<span class="cnt">${ko.length}</span><span class="ms hlp" title="Ces territoires existent sur d’autres pages du site.">help</span></div><div class="plg">`+ko.slice(0,20).map(t=>item(t,qq)).join('')+'</div>';
+  if(!m.length)h+='<p class="pnone">Aucun territoire ne correspond à « '+esc(psi.value.trim())+' ».</p>'}
+ psb.innerHTML=h;
+ psb.querySelectorAll('.pi:not(.dis)').forEach(el=>{el.onclick=e=>{const t=byKey(el.dataset.k);selectTerr(t);if(e.target.closest('[data-home]'))toast('Prototype : la page d’accueil du territoire n’est pas encore prototypée')};
+  el.onkeydown=e=>{if(e.key==='Enter'&&e.target===el){e.preventDefault();el.click()}}});
+ psb.querySelectorAll('.pchips [data-k]').forEach(b=>b.onclick=()=>selectTerr(byKey(b.dataset.k)));
+ const mo=psb.querySelector('[data-more]');if(mo)mo.onclick=()=>{more=!more;paintPanel()};
+ const cl=psb.querySelector('[data-clear]');if(cl)cl.onclick=()=>{RECENTS=[];store('obs.recents',RECENTS);paintPanel()}}
+function openPanel(){closeAll();hideTip();psp.hidden=false;psw.setAttribute('aria-expanded','true');psi.value='';more=false;paintPanel();psi.focus()}
+function closePanel(){if(psp.hidden)return;psp.hidden=true;psw.setAttribute('aria-expanded','false')}
+psw.onclick=e=>{e.stopPropagation();psp.hidden?openPanel():closePanel()};
+psp.addEventListener('click',e=>e.stopPropagation());
+document.addEventListener('click',()=>closePanel());
+psp.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();closePanel();psw.focus();return}
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){const it=[...psb.querySelectorAll('.pi:not(.dis)')];if(!it.length)return;e.preventDefault();const i=it.indexOf(document.activeElement);(it[e.key==='ArrowDown'?Math.min(it.length-1,i+1):Math.max(0,i-1)]||it[0]).focus()}});
+psi.oninput=()=>{more=false;paintPanel()};psclr.onclick=()=>{psi.value='';paintPanel();psi.focus()};
+// géolocalisation native : département contenant la position (point dans polygone, sans appel réseau)
+document.getElementById('psgeo').onclick=()=>{if(!navigator.geolocation){toast('Géolocalisation indisponible dans ce navigateur');return}
+ navigator.geolocation.getCurrentPosition(p=>{const pt=[p.coords.longitude,p.coords.latitude],f=GEO.dep.features.find(f=>d3.geoContains(f,pt));
+  if(!f){toast('Position hors du périmètre couvert');return}psi.value=f.properties.nom;paintPanel()},()=>toast('Position non disponible'))};
+// changement de territoire : rechargement du contenu de la page (pas du menu ni du footer)
+function paintTerr(){document.getElementById('pswn').textContent=TERR.nom;psw.title=TERR.nom;bc(document.getElementById('ctxbc'),TERR)}
+window.selectTerr=t=>{if(!t||!avail(t))return;closePanel();const ld=document.getElementById('ld');ld.hidden=false;
+ setTimeout(()=>{TERR={t:t.t,code:t.code,nom:t.nom};RECENTS=[TERR,...RECENTS.filter(x=>tk(x)!==tk(TERR))].slice(0,3);store('obs.territoire',TERR);store('obs.recents',RECENTS);
+  setRows();refreshAll();ld.hidden=true},250)};
+function refreshAll(){paintTerr();const na=!avail(TERR);
+ const kfs=document.querySelector('.kfs');kfs.classList.toggle('na',na);if(na)naCard(kfs);else overview();
+ const sc=document.querySelector('[data-tab="synthese"] .card');if(na)naCard(sc);else{sc.classList.remove('na');ALL=buildAll()}
+ route()}
+
+/* ---------- menu principal (burger en mobile) ---------- */
+{const nav=document.querySelector('.nav'),bg=document.getElementById('burger');
+ const setOpen=o=>{nav.classList.toggle('open',o);bg.setAttribute('aria-expanded',o);bg.setAttribute('aria-label',o?'Fermer le menu':'Ouvrir le menu');bg.querySelector('.ms').textContent=o?'close':'menu'};
+ bg.onclick=e=>{e.stopPropagation();closePanel();setOpen(!nav.classList.contains('open'))};
+ document.addEventListener('click',e=>{if(!e.target.closest('.nav'))setOpen(false)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){setOpen(false);bg.focus()}});
+ matchMedia('(min-width:960px)').addEventListener('change',()=>setOpen(false));
+ document.querySelectorAll('[data-nav]').forEach(a=>a.onclick=e=>{e.stopPropagation();toast(a.dataset.nav==='fav'?'Prototype : les favoris ne sont pas branchés':'Prototype : la rubrique « '+a.dataset.nav+' » n’est pas prototypée')});}
+
+/* ---------- onglets ---------- */
+const NAMES={synthese:'Synthèse',installations:'Installations raccordées',projets:'Projets en attente'};
+function route(){const t=(location.hash||'#synthese').slice(1);const tab=NAMES[t]?t:'synthese';
+ document.querySelectorAll('[data-tab]').forEach(x=>x.hidden=x.dataset.tab!==tab);
+ document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+tab));
+ document.getElementById('crumb').textContent=NAMES[tab];closeAll();hideTip();
+ if(tab==='synthese'){restoreSankey();unit=ST.synthese.unit;if(avail(TERR)){ALL=buildAll();draw()}}else colChart(tab);}
+addEventListener('hashchange',route);refreshAll();document.getElementById('ld').hidden=true;
+})().catch(e=>{console.error(e);const ld=document.getElementById('ld');ld.hidden=false;ld.innerHTML='Impossible de charger les données du prototype ('+e.message+').'});
+</script>
+</body></html>
