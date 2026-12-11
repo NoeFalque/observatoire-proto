@@ -330,3 +330,6 @@ footer{background:#d6daf8;margin-top:24px;padding:40px 0}.fi{max-width:1126px;ma
  .nav.stk{padding-top:10px;padding-bottom:10px;background:rgba(255,255,255,.9);backdrop-filter:blur(40px);-webkit-backdrop-filter:blur(40px);box-shadow:0 4px 20px rgba(0,11,131,.07)}
  .nav.stk .logo svg{width:40px;height:37px}
  .nav.stk~main .syf.stuck::before{box-shadow:0 4px 20px rgba(0,11,131,.07)}}
+
+/* données négatives : trame de petits « - » dans les légendes (même motif que les cartes et graphiques) */
+.ng{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M1.5 2h3M5.5 6h3M-2.5 6h3' stroke='%23fff' stroke-opacity='.7' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E")!important;background-repeat:repeat!important}.ng.ngl{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M1.5 2h3M5.5 6h3M-2.5 6h3' stroke='%233b3c45' stroke-opacity='.45' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E")!important}

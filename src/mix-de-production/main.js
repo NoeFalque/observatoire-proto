@@ -180,6 +180,11 @@ const MODC=['#4bc3c3','#ffc328','#2382d2'],INC=['#1d4938','#41a57d','#a6dbc4'],O
 const u_=(s,mw,nb)=>s.unit==='mw'?mw:nb;
 // stockage : une série à la fois ; « Avec et sans » (somme, n = −1) en bleu, avec en rose, sans en turquoise
 const STOS=[{k:'as',l:'Avec et sans stockage',c:'#1423dc',n:-1},{k:'so',l:'Avec stockage',c:'#eeb4e1',n:0},{k:'sn',l:'Sans stockage',c:'#4bc3c3',n:1}];
+// données négatives sur les cartes et leur légende (pas sur les colonnes : la position sous zéro suffit) : en plus de la teinte, trame légère de petits « - » (blanche sur fond foncé, grise sur fond clair)
+const isDark=c=>{c=(c||'').replace('#','');if(c.length!==6)return 0;const r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4),16);return .299*r+.587*g+.114*b<150};
+const NEGPAT=id=>['d','l'].map(t=>`<pattern id="${id}${t}" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M1.5 2h3M5.5 6h3M-2.5 6h3" stroke="${t==='d'?'#fff':'#3b3c45'}" stroke-opacity="${t==='d'?.7:.45}" stroke-width="1.2" stroke-linecap="round"/></pattern>`).join('');
+const negFill=(id,c)=>`url(#${id}${isDark(c)?'d':'l'})`;
+const negCls=c=>' class="ng'+(isDark(c)?'':' ngl')+'"';
 const cell=(row,n)=>n<0?row.reduce((x,y)=>x+y,0):row[n];
 function VIEWS(tab,sv){const P=tab==='installations';const m=P?'parc':'fa';
  const base=s=>P?u_(s,'de la puissance installée','des installations'):u_(s,'de la puissance en attente','des projets en attente');
@@ -190,8 +195,8 @@ function VIEWS(tab,sv){const P=tab==='installations';const m=P?'parc':'fa';
   y:s=>P?u_(s,'Puissance installée en MW','Nombre d’installations'):u_(s,'Puissance des projets en attente, en MW','Nombre de projets en attente'),
   series:FIL.map(([k,l,c],n)=>({k,l,c,n})),data:s=>{const a=agg(s,m,1);return (qi,se)=>a[qi][se.n]},
   kpis:(s,qi)=>{const a=agg(s,m,1)[qi],t=a.reduce((x,y)=>x+y,0);return cards(s,FIL.map(([k,l],n)=>[l,sp(a[n]),unitTxt(s),pct(t?a[n]/t*100:0)+' '+base(s)]))}};
- const power={k:'power',label:'Répartition par puissance',mapTitle:P?'Carte des installations de production raccordées par puissance':'Carte des projets en attente de raccordement par puissance',rs:se=>({m,f:r=>r[4]===se.n}),
-  title:P?'Répartition des installations de production raccordées par puissance':'Répartition des projets en attente de raccordement par puissance',
+ const power={k:'power',label:'Puissance souscrite',mapTitle:P?'Carte des installations de production raccordées par puissance souscrite':'Carte des projets en attente de raccordement par puissance souscrite',rs:se=>({m,f:r=>r[4]===se.n}),
+  title:P?'Répartition des installations de production raccordées par puissance souscrite':'Répartition des projets en attente de raccordement par puissance souscrite',
   y:hist.y,series:[0,1,2,3].map(n=>({k:'t'+n,l:TRL[n],c:TRC[n],n})),data:s=>{const a=agg(s,m,3);return (qi,se)=>a[qi][se.n]},
   kpis:(s,qi)=>{const a=agg(s,m,3)[qi],t=a.reduce((x,y)=>x+y,0);return cards(s,[0,1,2,3].map(n=>[TRL[n],sp(a[n]),unitTxt(s),pct(t?a[n]/t*100:0)+' '+base(s)]))}};
  // Installations raccordées : trois vues (filière, puissance, modalité d'injection), chacune en parc raccordé
@@ -206,9 +211,9 @@ function VIEWS(tab,sv){const P=tab==='installations';const m=P?'parc':'fa';
   return [mk('hist','Filières de production',1,2,FIL.map(([k,l,c],n)=>({k,l,c,n})),
     'Historique du parc de production raccordé par filière de production','Nouvelles installations de production raccordées par filière de production',
     'Carte des installations de production raccordées au réseau','Carte des nouvelles installations de production raccordées sur le trimestre'),
-   mk('power','Répartition par puissance',3,4,[0,1,2,3].map(n=>({k:'t'+n,l:TRL[n],c:TRC[n],n})),
-    'Répartition des installations de production raccordées par puissance','Nouvelles installations de production raccordées par puissance',
-    'Carte des installations de production raccordées par puissance','Carte des nouvelles installations de production raccordées sur le trimestre, par puissance'),
+   mk('power','Puissance souscrite',3,4,[0,1,2,3].map(n=>({k:'t'+n,l:TRL[n],c:TRC[n],n})),
+    'Répartition des installations de production raccordées par puissance souscrite','Nouvelles installations de production raccordées par puissance souscrite',
+    'Carte des installations de production raccordées par puissance souscrite','Carte des nouvelles installations de production raccordées sur le trimestre, par puissance souscrite'),
    mk('inj','Autoconsommation',2,3,INJ.map(([k,l],n)=>({k,l,c:MODC[n],n})),
     'Parc de production raccordé selon l’autoconsommation','Nouvelles installations de production raccordées selon l’autoconsommation',
     'Carte des installations de production raccordées selon l’autoconsommation','Carte des nouvelles installations de production raccordées sur le trimestre'),
@@ -231,7 +236,7 @@ function VIEWS(tab,sv){const P=tab==='installations';const m=P?'parc':'fa';
   kpis:(s,qi)=>{const m=meas(s,idx),v=series.map(se=>m(qi,se.n)),t=v.reduce((x,y,i)=>x+(series[i].n<0?0:y),0);
    return cards(s,series.map((se,i)=>[se.l,sp(v[i]),unitTxt(s),pct(t?v[i]/t*100:0)+' '+u_(s,'de la puissance '+STT[3],STT[3])]))}});
  return [mk('hist','Filières de production',1,2,FIL.map(([k,l,c],n)=>({k,l,c,n})),'par filière de production','par filière'),
-  mk('power','Répartition par puissance',3,4,[0,1,2,3].map(n=>({k:'t'+n,l:TRL[n],c:TRC[n],n})),'par puissance','par puissance'),
+  mk('power','Puissance souscrite',3,4,[0,1,2,3].map(n=>({k:'t'+n,l:TRL[n],c:TRC[n],n})),'par puissance souscrite','par puissance souscrite'),
   mk('inj','Autoconsommation',2,3,INJ.map(([k,l],n)=>({k,l,c:MODC[n],n})),'selon l’autoconsommation','selon l’autoconsommation'),
   {...mk('sto','Stockage',4,5,STOS,'avec et sans stockage','avec et sans stockage'),one:1,single:1},
   {k:'es',label:'Entrées et sorties de projets en attente',flow:1,single:1,mapTitle:'Carte des projets en attente, des entrées et des sorties',
@@ -468,7 +473,7 @@ function drawMap(tab,card,v,ser,s){s=s||ST[tab];const qi=s.mq,qp=qi-4,nb=s.unit=
   col=z=>z.v==null?NOD:z.v<0?(nb2&&z.v<nb2[0]?NEG[0]:NEG[1]):cols[br.filter(b=>z.v>=b).length];
   lt=v.y(sm);
   const ng=mn<0?2:0;
-  leg=`<div class="leg" style="height:${(nbin+ng)*40}px">${ng?`<i style="background:${NEG[0]}"></i><i style="background:${NEG[1]}"></i><span style="top:0">${sp(mn)}</span><em style="top:40px"></em><span style="top:40px">${sp(nb2[0])}</span><em style="top:80px"></em>`:''}${cols.map(c=>`<i style="background:${c}"></i>`).join('')}<span style="top:${ng*40}px">0</span>${br.map((b,i)=>`<em style="top:${(i+1+ng)*40}px"></em><span style="top:${(i+1+ng)*40}px">${sp(b)}</span>`).join('')}<span style="top:${(nbin+ng)*40}px">+</span></div>`;
+  leg=`<div class="leg" style="height:${(nbin+ng)*40}px">${ng?`<i${negCls(NEG[0])} style="background:${NEG[0]}"></i><i${negCls(NEG[1])} style="background:${NEG[1]}"></i><span style="top:0">${sp(mn)}</span><em style="top:40px"></em><span style="top:40px">${sp(nb2[0])}</span><em style="top:80px"></em>`:''}${cols.map(c=>`<i style="background:${c}"></i>`).join('')}<span style="top:${ng*40}px">0</span>${br.map((b,i)=>`<em style="top:${(i+1+ng)*40}px"></em><span style="top:${(i+1+ng)*40}px">${sp(b)}</span>`).join('')}<span style="top:${(nbin+ng)*40}px">+</span></div>`;
   const kdesc=lt.replace(/,? en MW$/,'')+(ser.length<v.series.length?' – '+ser.map(x=>x.l.toLowerCase()).join(', '):'');
   // chiffre clé de la maille courante seulement (pas celui des mailles supérieures)
   kf=lv.slice(-1).map(l=>{const a=tot(l,va),b=tot(l,vp),e=b?(a-b)/b*100:null,ic=e==null||Math.abs(e)<.05?'east':e>0?'north_east':'south_east';
@@ -478,7 +483,7 @@ function drawMap(tab,card,v,ser,s){s=s||ST[tab];const qi=s.mq,qp=qi-4,nb=s.unit=
  // cadrage serré sur le territoire (pas de marge autour de la carte)
  const bb=path.bounds({type:'FeatureCollection',features:feats}),VB=`${bb[0][0]} ${bb[0][1]} ${bb[1][0]-bb[0][0]} ${bb[1][1]-bb[0][1]}`;
  const sel=TERR.t==='dep'?zs.find(z=>z.c===TERR.code):null;
- const svg=`<svg viewBox="${VB}" style="overflow:visible" role="img" aria-label="${card.querySelector('.ct h2 .t').textContent}"><g class="zs">${zs.map((z,i)=>`<path class="z" data-i="${i}" d="${path(z.f)}" fill="${col(z)}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`).join('')}</g>${sel?`<mask id="selout-${tab}"><rect x="-50" y="-50" width="${W+100}" height="${H+100}" fill="#fff"/><path d="${path(sel.f)}" fill="#000"/></mask><path class="gold" d="${path(sel.f)}" fill="none" stroke="${GOLD}" stroke-opacity=".7" stroke-width="16" stroke-linejoin="round" mask="url(#selout-${tab})" pointer-events="none"/>`:''}</svg>`;
+ const svg=`<svg viewBox="${VB}" style="overflow:visible" role="img" aria-label="${card.querySelector('.ct h2 .t').textContent}"><g class="zs">${zs.map((z,i)=>`<path class="z" data-i="${i}" d="${path(z.f)}" fill="${col(z)}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`).join('')}</g><defs>${NEGPAT('ngm-'+tab)}</defs><g class="zng" pointer-events="none">${zs.filter(z=>z.v!=null&&z.v<0).map(z=>`<path d="${path(z.f)}" fill="${negFill('ngm-'+tab,col(z))}"/>`).join('')}</g>${sel?`<mask id="selout-${tab}"><rect x="-50" y="-50" width="${W+100}" height="${H+100}" fill="#fff"/><path d="${path(sel.f)}" fill="#000"/></mask><path class="gold" d="${path(sel.f)}" fill="none" stroke="${GOLD}" stroke-opacity=".7" stroke-width="16" stroke-linejoin="round" mask="url(#selout-${tab})" pointer-events="none"/>`:''}</svg>`;
  const plot=card.querySelector('.plot');plot.innerHTML=`<div class="mapw"><div class="mz">${svg}</div><div class="mside"><p class="mq">Au ${ql(Q[qi])}</p><p class="lt">${lt}</p>${leg}${kf}</div></div>`;
  const g=plot.querySelector('.zs');
  g.querySelectorAll('path.z').forEach(p=>{const z=zs[+p.dataset.i];
