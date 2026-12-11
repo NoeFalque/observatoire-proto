@@ -308,8 +308,8 @@ footer{background:#d6daf8;margin-top:24px;padding:40px 0}.fi{max-width:1126px;ma
 /* en-tête sticky (desktop) ; filtres communs de la Synthèse collés dessous */
 @media(min-width:960px){.nav{position:sticky;top:0;z-index:50}}
 .syf{position:sticky;top:var(--navh,92px);z-index:40;margin:24px 0 16px;padding:12px 0;align-items:flex-end}
-/* collé sous l'en-tête : bandeau pleine largeur dans la continuité de l'en-tête sticky, libellés masqués (la valeur « tous » dit le filtre) */
-.syf.stuck::before{content:"";position:absolute;inset:0 calc(50% - 50vw);background:rgba(255,255,255,.96);backdrop-filter:blur(40px);-webkit-backdrop-filter:blur(40px);border-bottom:1px solid var(--bd);box-shadow:0 4px 20px rgba(0,11,131,.07);z-index:-1}
+/* collé sous l'en-tête : bandeau pleine largeur au style du Sticky context menu / Bilan (5423:305139 : bleu clair transparent, flou 20, bord bas #daddfc, ombre) dans la continuité de l'en-tête sticky, libellés masqués (la valeur « tous » dit le filtre) */
+.syf.stuck::before{content:"";position:absolute;inset:0 calc(50% - 50vw);background:rgba(246,246,254,.8);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--bd);box-shadow:0 4px 20px rgba(0,11,131,.07);z-index:-1}
 .syf.stuck .lab{display:none}.syf.stuck{padding:8px 0}
 /* bouton « Réinitialiser » : Button secondaire S du DS (hauteur 32, bord 1 px #1423dc, rayon 8, padding 8, écart 4, Regular 13 #1423dc) */
 .rst{display:inline-flex;align-items:center;gap:4px;align-self:flex-end;height:32px;box-sizing:border-box;border:1px solid var(--b);background:none;color:var(--b);border-radius:8px;padding:0 8px;font:400 13px/16px inherit;font-family:inherit;white-space:nowrap;cursor:pointer}
