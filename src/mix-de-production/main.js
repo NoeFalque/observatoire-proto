@@ -22,7 +22,38 @@ const FR={t:'fr',code:'FR',nom:'France'},tk=t=>t.t+':'+t.code;
 const avail=t=>t.t==='fr'||(t.t==='reg'&&!!REGD[t.code])||(t.t==='dep'&&DEPI[t.code]!=null);
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(_){return null}};
 let TERR=store('obs.territoire')||FR,RECENTS=(store('obs.recents')||[]).slice(0,3),ROWS=CUBE.r;
-const setRows=()=>{if(!avail(TERR)){ROWS=[];return}const ix=TERR.t==='dep'?new Set([DEPI[TERR.code]]):TERR.t==='reg'?new Set(REGD[TERR.code]):null;ROWS=ix?CUBE.r.filter(r=>ix.has(r[1])):CUBE.r};setRows();
+const setRows=()=>{if(!avail(TERR)){ROWS=[];return}const ix=TERR.t==='dep'?new Set([DEPI[TERR.code]]):TERR.t==='reg'?new Set(REGD[TERR.code]):null;ROWS=ix?CUBE.r.filter(r=>ix.has(r[1])):CUBE.r};
+/* ---------- état dans l'URL : ?terr=…&view=…&fil=…#onglet ----------
+   L'onglet de page reste dans le hash ; la requête décrit l'onglet affiché (territoire, onglet graphique, filtres, période, zoom).
+   Valeurs par défaut omises ; URL réécrite (replaceState) à chaque interaction, sans entrée d'historique. */
+const FILC=FIL.map(f=>f[0]),DEF=Object.fromEntries(Object.entries(ST).map(([k,o])=>[k,{...o}]));
+const ENUM={unit:['mw','nb'],ms:['parc','new'],st:['fa','in','ok','ab'],view:['hist','power','inj','es'],rep:['evo','map','stk','flux']},
+ SETS={fil:FILC,inj:INJK,tr:['0','1','2','3'],sto:['o','n']};
+const qi=x=>{const i=Q.indexOf(x);return i<0?null:i};
+const curTab=()=>{const t=(location.hash||'#synthese').slice(1);return ST[t]?t:'synthese'};
+function urlParams(tab){const o=ST[tab],d=DEF[tab],p=new URLSearchParams();
+ if(TERR.t!=='fr')p.set('terr',TERR.t+':'+TERR.code);
+ for(const k in ENUM)if(k in o&&o[k]!==d[k])p.set(k,o[k]);
+ for(const k in SETS)if(o[k]&&o[k].size)p.set(k,[...o[k]].map(v=>k==='fil'?FILC[v]:v).join(','));
+ if(o.sel&&o.sel.size)p.set('sel',[...o.sel].join(','));
+ if('a' in o&&(o.a!==d.a||o.b!==d.b))p.set('per',Q[o.a]+'_'+Q[o.b]);
+ if('mq' in o&&o.mq!==d.mq)p.set('trim',Q[o.mq]);
+ if(o.xb!=null&&!(o.xb===NQ-1&&o.xa===Math.max(0,NQ-3)))p.set('zoom',Q[o.xa]+'_'+Q[o.xb]);
+ if(o.fk&&o.fk!=='all')p.set('flux',o.fk);
+ return p}
+const syncURL=()=>{const tab=curTab(),q=urlParams(tab).toString().replace(/%2C/g,',').replace(/%3A/g,':'),u=location.pathname+(q?'?'+q:'')+'#'+tab;
+ if(u!==location.pathname+location.search+location.hash)history.replaceState(null,'',u)};
+(function readURL(){const p=new URLSearchParams(location.search),tab=curTab(),o=ST[tab];
+ const t=p.get('terr');if(t){const[tt,c]=t.split(':'),nom=tt==='reg'?NOM.reg[c]:tt==='dep'?NOM.dep[c]:null,x=nom?{t:tt,code:c,nom}:tt==='fr'?FR:null;
+  if(x&&avail(x)){TERR=x;store('obs.territoire',TERR)}}
+ for(const k in ENUM){const v=p.get(k);if(v&&k in o&&ENUM[k].includes(v))o[k]=v}
+ for(const k in SETS){const v=p.get(k);if(!v||!(k in o))continue;const l=v.split(',').filter(x=>SETS[k].includes(x)).map(x=>k==='fil'?String(FILC.indexOf(x)):x);if(l.length)o[k]=new Set(l)}
+ if(p.get('sel')&&o.sel)o.sel=new Set(p.get('sel').split(','));
+ const rg=(k,fa,fb)=>{const v=p.get(k);if(!v)return;const[a,b]=v.split('_').map(qi);if(a!=null&&b!=null&&a<=b){o[fa]=a;o[fb]=b}};
+ if('a' in o)rg('per','a','b');rg('zoom','xa','xb');
+ const tm=qi(p.get('trim'));if(tm!=null&&'mq' in o)o.mq=tm;
+ if(p.get('flux'))o.fk=p.get('flux')})();
+setRows();
 // branche du territoire : France › Région › Département › (EPCI | Commune)
 function chain(t){const c=[FR];if(t.t==='fr')return c;const dep=t.t==='dep'?t.code:t.dep,reg=t.t==='reg'?t.code:DEPREG[dep];
  if(reg)c.push({t:'reg',code:reg,nom:NOM.reg[reg]});if(dep)c.push({t:'dep',code:dep,nom:NOM.dep[dep]});if(t.t==='epci'||t.t==='com')c.push(t);return c}
@@ -244,7 +275,7 @@ function drawFlux(card,s){const A=buildAll(s),u=s.unit,N=A.length,sv=card.queryS
  // nœuds de colonne (calés en bas, parc sous les projets en attente) ; colonnes -1 et n : trimestres voisins, non dessinés
  const col={};ci.forEach(i=>{const j=J(i),pt=base-PB-(v(j,'parc')-cut)*k,fb=pt-G2;col[i]={j,x:X(i),pt,pb:base,ft:fb-v(j,'fa')*k,fb}});
  const band=(x1,a1,b1,x2,a2,b2)=>{const m=(x1+x2)/2;return `M${x1},${a1}C${m},${a1} ${m},${a2} ${x2},${a2}L${x2},${b2}C${m},${b2} ${m},${b1} ${x1},${b1}Z`};
- const on=key=>s.fk==='all'||s.fk===key;
+ const on=key=>s.fk==='all'||s.fk===key,iso=key=>s.fk===key;  // élément isolé (légende) : ses valeurs s'affichent à tous les trimestres, même dézoomé
  const tt=(t,q,val)=>encodeURIComponent(`<div class="mt"><div class="hd">${t} <span>${q}</span></div><div class="rw tot">${val}</div></div>`);
  let fl='',fe={L:'',R:''},nd='',lb='',hf='',hs='',hn='',ne=0;
  // chaque forme visible a une zone de survol élargie (contour transparent de 14 px), posée au-dessus : les petites formes se survolent facilement
@@ -255,7 +286,7 @@ function drawFlux(card,s){const A=buildAll(s),u=s.unit,N=A.length,sv=card.queryS
   nd+=`<rect id="${r}" class="fxn ${on(key)?'':'off'}" data-k="${key}" x="${x}" y="${y}" width="${w}" height="${hh}" rx="${Math.min(w>nw?6:3,w/2,hh/2)}" fill="${fill}"/>`;
   if(on(key))hn+=`<rect class="fxh" x="${x}" y="${y}" width="${w}" height="${hh}" data-r="${r}" data-t="${t}"/>`};
  // pastille de valeur (même style que le Sankey empilé)
- const PL=(x,y,txt,c)=>{const w=txt.length*7.6+14;lb+=`<g class="fxp"><rect x="${x-w/2}" y="${y-11}" width="${w}" height="22" rx="11" fill="#f6f6fe" fill-opacity=".95" stroke="#daddfc"/><text x="${x}" y="${y+4.5}" text-anchor="middle" fill="${c}">${txt}</text></g>`};
+ const PL=(x,y,txt,c,sm)=>{const w=txt.length*(sm?6.2:7.6)+(sm?8:14),h=sm?18:22;lb+=`<g class="fxp${sm?' sm':''}"><rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="${h/2}" fill="#f6f6fe" fill-opacity=".95" stroke="#daddfc"/><text x="${x}" y="${y+(sm?4:4.5)}" text-anchor="middle" fill="${c}">${txt}</text></g>`};
  for(let i=i0;i<=i1;i++){const a=col[i-1],b=col[i],x=S[i],edge=i===0?'L':i===n?'R':'',x1=a.x+cw,x2=b.x,g=x2-x1,
    // les bandes entrent sous les coins arrondis des colonnes (rc) et des nœuds (rn) : pas d'interstice blanc
    rc=Math.min(6,cw/2),rn=Math.min(3,nw/2),X1=x1-rc,X2=x2+rc,q=ql(A[a.j].q)+' → '+ql(A[b.j].q),qb=ql(A[b.j].q);
@@ -271,18 +302,19 @@ function drawFlux(card,s){const A=buildAll(s),u=s.unit,N=A.length,sv=card.queryS
   P('ok',band(X1,okY,okY+okH,X2,ok2,ok2+okH),`url(#${id}-g)`,.9,tt('Raccordés',q,'+'+f(x.ok)),edge);
   // abandons : dessinés depuis la colonne d'où ils sortent (pas au bord gauche, au bord droit oui) ; entrées : vers la colonne qu'elles rejoignent (pas au bord droit)
   if(edge!=='L'){P('ab',band(X1,abY,abY+x.ab*k,ax+rn,abT,yb),FXC.ab,.55,tAb);RN('ab',ax,abT,x.ab*k,FXC.ab,tAb);
-   if(g>=70)lb+=`<text class="fxl" x="${ax+nw/2}" y="${abT-6}" text-anchor="middle" fill="#b8461c">−${sp(x.ab)}</text>`}
+   if((g>=70&&on('ab'))||iso('ab'))lb+=`<text class="fxl${g<70?' sm':''}" x="${ax+nw/2}" y="${abT-6}" text-anchor="middle" fill="#b8461c">−${sp(x.ab)}</text>`}
   if(edge!=='R'){P('in',band(ix+nw-rn,inT,yb,X2,inY,inY+x.in*k),FXC.in,.9,tIn);RN('in',ix,inT,x.in*k,FXC.in,tIn);
-   if(g>=70)lb+=`<text class="fxl" x="${ix+nw/2}" y="${inT-6}" text-anchor="middle" fill="#5a7b1e">+${sp(x.in)}</text>`}
+   if((g>=70&&on('in'))||iso('in'))lb+=`<text class="fxl${g<70?' sm':''}" x="${ix+nw/2}" y="${inT-6}" text-anchor="middle" fill="#5a7b1e">+${sp(x.in)}</text>`}
   // valeur des raccordés, au milieu de la bande (entre deux trimestres affichés)
-  if(!edge&&g>=80&&on('ok'))PL((x1+x2)/2,(okY+ok2+x.ok*k)/2,'+'+sp(x.ok),'#2a7e7e')}
+  if(!edge&&((g>=80&&on('ok'))||iso('ok')))PL((x1+x2)/2,(okY+ok2+x.ok*k)/2,'+'+sp(x.ok),'#2a7e7e',g<80)}
  const every=Math.ceil(n/Math.max(2,Math.floor((W-L-R)/110)));
  for(let i=0;i<n;i++){const c=col[i],q=ql(A[c.j].q);
   RN('fa',c.x,c.ft,c.fb-c.ft,FXC.fa,tt('Projets en attente',q,f(v(c.j,'fa'))),cw);
   RN('parc',c.x,c.pt,c.pb-c.pt,FXC.parc,tt('Parc raccordé',q,f(v(c.j,'parc'))),cw);
   if(i===n-1||(i%every===0&&n-1-i>=every))lb+=`<text class="fxa" x="${c.x+cw/2}" y="${H-8}" text-anchor="middle">${q}</text>`;
   // valeurs des stocks (projets en attente, parc raccordé), au milieu des nœuds
-  if(slot>=90||i===n-1||(i%every===0&&n-1-i>=every)){if(on('fa'))PL(c.x+cw/2,(c.ft+c.fb)/2,sp(v(c.j,'fa')),'#0f1aa4');if(on('parc'))PL(c.x+cw/2,c.pt+Math.max(16,(base-PB-c.pt)/2),sp(v(c.j,'parc')),'#2a7e7e')}}
+  const lab=slot>=90||i===n-1||(i%every===0&&n-1-i>=every),sm=slot<90&&(!lab||s.fk!=='all');
+  if(on('fa')&&(lab||iso('fa')))PL(c.x+cw/2,(c.ft+c.fb)/2,sp(v(c.j,'fa')),'#0f1aa4',sm);if(on('parc')&&(lab||iso('parc')))PL(c.x+cw/2,c.pt+Math.max(16,(base-PB-c.pt)/2),sp(v(c.j,'parc')),'#2a7e7e',sm)}
  // dégradé des raccordés et fondus des bords : identifiants propres à la card (deux Sankeys en flux dans la page)
  const xl=L+slot*.45,xr=W-R-slot*.45;
  sv.innerHTML=`<defs><linearGradient id="${id}-g" x1="0" x2="1"><stop offset="0" stop-color="#1423dc"/><stop offset="1" stop-color="#4bc3c3"/></linearGradient>`+
@@ -357,11 +389,11 @@ function renderView(key,card,s,v,redraw){card._xhUsed=0;
   if(!segs.length)continue;const id=`cp${key}${i}${c}`,rr=Math.min(r,cw/2);
   const path=`M${x},${yp+rr}Q${x},${yp} ${x+rr},${yp}L${x+cw-rr},${yp}Q${x+cw},${yp} ${x+cw},${yp+rr}L${x+cw},${yn-(yn>Y(0)?rr:0)}`+(yn>Y(0)?`Q${x+cw},${yn} ${x+cw-rr},${yn}L${x+rr},${yn}Q${x},${yn} ${x},${yn-rr}`:`L${x},${yn}`)+'Z';
   defs+=`<clipPath id="${id}"><path d="${yp<Y(0)?path:path}"/></clipPath>`;
-  grp+=`<path class="ol" d="${path}" fill="#fff" stroke="#fff" stroke-width="6" filter="url(#sh2)"/><g clip-path="url(#${id})">${segs.join('')}</g>`}
+  grp+=`<path class="ol" d="${path}" fill="#fff" stroke="#fff" stroke-width="6" filter="url(#sh2${key})"/><g clip-path="url(#${id})">${segs.join('')}</g>`}
   cols+=`<g class="cg" data-i="${i}">${grp}</g>`;
   if(i%every===0||(i===n-1&&(n-1)%every>=every/2))cols+=`<text x="${L+slot*i+slot/2}" y="${base+20}" text-anchor="middle" font-size="12" font-weight="600" fill="#3b3c45">${ql(Q[qi])}</text>`});
  const zones=idx.map((_,i)=>`<rect class="z" data-i="${i}" x="${L+slot*i}" y="${T}" width="${slot}" height="${base-T}" fill="transparent"/>`).join('');
- const svg=card.querySelector('.plot');svg.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%"><defs><filter id="sh2" x="-50%" y="-20%" width="200%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#aeb1b7" flood-opacity=".5"/></filter>${defs}</defs>${g}${cols}${zones}</svg>`;
+ const svg=card.querySelector('.plot');svg.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%"><defs><filter id="sh2${key}" x="-50%" y="-20%" width="200%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#aeb1b7" flood-opacity=".5"/></filter>${defs}</defs>${g}${cols}${zones}</svg>`;
  const sv=svg.querySelector('svg');
  sv.querySelectorAll('.z').forEach(z=>{const i=+z.dataset.i,qi=idx[i];
   z.onmousemove=e=>{sv.querySelectorAll('.cg').forEach(c=>{const on=+c.dataset.i===i;c.classList.toggle('hov',on);c.classList.toggle('muted',!on)});
@@ -480,6 +512,7 @@ addEventListener('resize',queueFit);
 // Synthèse : Sankey en flux (card sy2) à la place du Sankey empilé, qui reste disponible dans « Projets en attente »
 const drawSy2=()=>{const c=document.getElementById('sy2');if(!avail(TERR)){naCard(c);return}c.classList.remove('na');drawFlux(c,ST.synthese);queueFit()};
 const syAll=()=>{const f=ST.synthese;SY.forEach(o=>{o.unit=f.unit;o.fil=f.fil;o.inj=f.inj;o.tr=f.tr;o.sto=f.sto;o.tagf=1});drawSy2();renderSy()};
+{const f=ST.synthese;SY.forEach(o=>{o.unit=f.unit;o.fil=f.fil;o.inj=f.inj;o.tr=f.tr;o.sto=f.sto})}  // filtres issus de l'URL
 SY.forEach(o=>{o.tagf=1;o.tagSet=(d,v)=>{ST.synthese[d]=v;const dd=document.querySelector('#f-syn .dd.'+d);if(dd&&dd._paint)dd._paint();syAll()}});
 ST.synthese.AL={fil:'Toutes filières',inj:'Tous usages de la production',tr:'Toutes puissances',sto:'Avec et sans stockage'};
 bindFilters('synthese',syAll,document.getElementById('f-syn'));
@@ -518,7 +551,8 @@ function route(){const t=(location.hash||'#synthese').slice(1);const tab=NAMES[t
  document.querySelectorAll('[data-tab]').forEach(x=>x.hidden=x.dataset.tab!==tab);
  document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+tab));
  document.getElementById('crumb').textContent=NAMES[tab];closeAll();hideTip();
- if(tab==='synthese'){restoreSankey();document.getElementById('c').closest('.card').hidden=true;drawSy2();renderSy()}else colChart(tab);}
+ if(tab==='synthese'){restoreSankey();document.getElementById('c').closest('.card').hidden=true;drawSy2();renderSy()}else colChart(tab);
+ syncURL()}
 // Synthèse : « Voir dans l'onglet » ouvre le même graphique dans son onglet (vue, affichage, représentation)
 const GO={sy1:['installations',{view:'hist',ms:'parc',rep:'evo'}],sy2:['projets',{view:'es',rep:'flux'}],sy3:['installations',{view:'inj',ms:'new',rep:'map'}],sy4:['installations',{view:'power',ms:'parc',rep:'evo'}]};
 Object.entries(GO).forEach(([id,[tab,o]])=>{const a=document.querySelector('#'+id+' .cf .lk2');if(!a)return;a.href='#'+tab;
@@ -539,5 +573,8 @@ const onScroll=()=>{const st=scrollY>4;if(NAV.classList.contains('stk')!==st){NA
  const h=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--navh'))||0,stuck=!!SYF.offsetParent&&SYF.getBoundingClientRect().top<=h+1&&scrollY>4;
  if(SYF.classList.contains('stuck')!==stuck)SYF.classList.toggle('stuck',stuck)};
 navH();addEventListener('resize',navH);addEventListener('scroll',onScroll,{passive:true});onScroll();
-addEventListener('hashchange',route);refreshAll();document.getElementById('ld').hidden=true;
+addEventListener('hashchange',route);refreshAll();
+// toute interaction (filtres, tags, curseurs, vues) : URL remise à jour après le traitement
+['click','input','change','pointerup','keyup'].forEach(ev=>document.addEventListener(ev,()=>setTimeout(syncURL,0),true));
+document.getElementById('ld').hidden=true;
 })().catch(e=>{console.error(e);const ld=document.getElementById('ld');ld.hidden=false;ld.innerHTML='Impossible de charger les données du prototype ('+e.message+').'});

@@ -302,7 +302,7 @@ footer{background:#d6daf8;margin-top:24px;padding:40px 0}.fi{max-width:1126px;ma
 /* Sankey standard (Projets, vue « Flux des projets ») */
 .fxs{display:block;overflow:visible}.fxs .fxf,.fxs .fxn{transition:opacity .15s}.fxs .off{opacity:.12}
 .fxs.hv .fxf:not(.hov),.fxs.hv .fxn:not(.hov){opacity:.25}.fxs .fxf.hov{fill-opacity:.85}
-.fxs .fxa{font-size:12px;fill:#3b3c45}.fxs .fxp,.fxs text{pointer-events:none}.fxs .fxh{fill:transparent;stroke:transparent;stroke-width:14;stroke-linejoin:round;pointer-events:all;cursor:default}.fxs .fxp text{font-size:13px;font-weight:700}.fxs .fxv{font-size:13px;font-weight:700;fill:#0f1aa4}.fxs .fxl{font-size:11px;font-weight:700}
+.fxs .fxa{font-size:12px;fill:#3b3c45}.fxs .fxp.sm text,.fxs .fxl.sm{font-size:10.5px}.fxs .fxp,.fxs text{pointer-events:none}.fxs .fxh{fill:transparent;stroke:transparent;stroke-width:14;stroke-linejoin:round;pointer-events:all;cursor:default}.fxs .fxp text{font-size:13px;font-weight:700}.fxs .fxv{font-size:13px;font-weight:700;fill:#0f1aa4}.fxs .fxl{font-size:11px;font-weight:700}
 .fxk[hidden]{display:none}
 
 .filters .f[hidden]{display:none}
