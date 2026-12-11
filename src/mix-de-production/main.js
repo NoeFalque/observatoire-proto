@@ -535,7 +535,7 @@ new MutationObserver(syRst).observe(document.getElementById('f-syn'),{subtree:tr
 // hauteur de l'en-tête sticky : les filtres de la Synthèse se collent dessous
 const navH=()=>{const n=document.querySelector('header.nav'),cs=getComputedStyle(n);document.documentElement.style.setProperty('--navh',(n.offsetHeight+parseFloat(cs.marginTop)+parseFloat(cs.marginBottom))+'px')};
 const NAV=document.querySelector('header.nav'),SYF=document.getElementById('f-syn');
-const onScroll=()=>{const st=scrollY>4;if(NAV.classList.contains('stk')!==st){NAV.classList.toggle('stk',st);navH()}
+const onScroll=()=>{const st=scrollY>4;if(NAV.classList.contains('stk')!==st){NAV.classList.toggle('stk',st);navH()}  // hauteur finale (pas de transition) : bandeau collé sans interstice
  const h=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--navh'))||0,stuck=!!SYF.offsetParent&&SYF.getBoundingClientRect().top<=h+1&&scrollY>4;
  if(SYF.classList.contains('stuck')!==stuck)SYF.classList.toggle('stuck',stuck)};
 navH();addEventListener('resize',navH);addEventListener('scroll',onScroll,{passive:true});onScroll();
