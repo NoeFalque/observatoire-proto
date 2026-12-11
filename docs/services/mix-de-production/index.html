@@ -13,7 +13,9 @@ TYPE   : Public Sans (Enedis Bold remplacée par Public Sans Bold), icônes Mate
 */
 :root{--b:#1423dc;--b6:#0f1aa4;--fg:#101014;--mu:#3b3c45;--mu2:#60616c;--bd:#daddfc;--bg1:#f6f6fe;--bg2:#eceeff;--grid:#dadcfc;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;font-family:"Public Sans",system-ui,sans-serif;color:var(--fg);background:linear-gradient(#f6f6fe,#eef0fd 70%);font-size:14px;overflow-x:clip}
+/* Maquette D1440/Mix/Dashboard/Summary : en-tête contexte 16 / fil d’Ariane 20 / 24 / titre 32 / 16, Search 40 px */
+/* Fond de page DS : style Primary/Gradient/300 (linéaire blanc→#f6f6fe + halos radiaux jaune et vert à 4 %) */
+body{margin:0;font-family:"Public Sans",system-ui,sans-serif;color:var(--fg);background:radial-gradient(ellipse 26% 159% at 45% -81%,rgba(150,205,50,.04),rgba(75,195,195,0)),radial-gradient(ellipse 38% 160% at 65% -62%,rgba(255,195,40,.04),rgba(246,246,254,.04)),linear-gradient(#fff,#f6f6fe 7.75%);min-height:100vh;font-size:14px;overflow-x:clip}
 button{font-family:inherit}
 .ms{font-family:"Material Symbols Outlined";font-weight:normal;font-style:normal;font-size:16px;line-height:1;display:inline-block;vertical-align:middle;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 20;user-select:none}
 .ms.f{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
@@ -21,7 +23,7 @@ button{font-family:inherit}
 .nav{display:flex;align-items:center;justify-content:space-between;padding:20px 40px;background:#fff;box-shadow:0 1px 0 #eceefc;position:relative;z-index:5}
 .logo{display:flex;align-items:center;gap:8px;color:var(--b);text-decoration:none}.logo b{font-size:13px;line-height:15px;display:block}.logo i{font-style:normal;font-size:9px;font-weight:700}
 .psw{position:relative}
-.srch{display:flex;align-items:center;gap:4px;padding:4px;border:1px solid var(--bd);border-radius:8px;font-size:13px;background:#fff;box-shadow:0 4px 20px rgba(0,11,131,.07)}.srch .q{padding:11px 12px;display:flex;align-items:center;gap:6px;color:var(--b)}
+.srch{display:flex;align-items:center;gap:0;height:40px;box-sizing:border-box;padding:0;border:1px solid var(--bd);border-radius:8px;font-size:13px;background:#fff;box-shadow:0 3px 12px rgba(20,35,220,.05)}.srch .pl{height:38px}.srch .q{padding:0 16px;height:38px;box-sizing:border-box;display:flex;align-items:center;gap:6px;color:var(--b)}
 /* Nav/PlaceSwitch (fermé) */
 .pl{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border:0;border-radius:4px;background:transparent;color:#3c5214;font-size:13px;line-height:16px;cursor:pointer}
 .pl:hover{background:var(--bg1)}.pl[aria-expanded="true"]{background:var(--bg2)}.pl .ms{font-size:12px;color:#5a7b1e}.pl .pn{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -29,9 +31,9 @@ button{font-family:inherit}
 .nav nav{display:flex;gap:28px;color:var(--b);font-weight:600;font-size:13px}.nav nav a{display:flex;align-items:center;gap:4px}
 main{max-width:1440px;margin:0 auto;padding:0 40px 48px}
 /* context navigation */
-.bc{padding:20px 0;font-size:13px;color:var(--b);display:flex;align-items:center;gap:6px}.bc a{color:var(--b);text-decoration:none}.bc .cur{color:var(--fg)}
+.bc{padding:16px 0 24px;min-height:60px;box-sizing:border-box;font-size:13px;color:var(--b);display:flex;align-items:center;gap:6px}.bc a{color:var(--b);text-decoration:none}.bc .cur{color:var(--fg)}
 .bc .pt{font-size:11px;font-weight:600;background:var(--bg2);border-radius:4px;padding:2px 6px}
-.ttl{display:flex;align-items:center;gap:24px;margin-bottom:16px}.ttl h1{font-size:24px;line-height:32px;margin:0}
+.ttl{display:flex;align-items:center;gap:24px;margin-bottom:16px}.ttl h1{font-size:22px;line-height:32px;margin:0}
 .tabs{display:flex;gap:20px}.tabs a{font-size:13px;line-height:16px;font-weight:600;color:var(--mu);padding:8px 0;cursor:pointer;text-decoration:none}.tabs a.on{color:var(--fg);box-shadow:inset 0 -1px var(--b)}.tabs a:hover{color:var(--b)}
 .act{margin-left:auto;display:flex;gap:8px;position:relative}
 /* bouton secondaire S */
@@ -322,6 +324,7 @@ footer{background:#d6daf8;margin-top:24px;padding:40px 0}.fi{max-width:1126px;ma
 .rst .ms{font-size:18px}.rst:hover{background:var(--bg2)}.rst:active{background:#dfe2ff}.rst:focus-visible{outline:2px solid var(--b);outline-offset:2px}.rst[hidden]{display:none}
 /* titre de page : retour à la Synthèse ; onglets alignés sur la ligne de base du titre */
 .ttl{align-items:baseline}.ttl .act{align-self:center}
+@media(min-width:960px){.ttl{height:32px}}
 .ttl h1 a{color:inherit;text-decoration:none;text-underline-offset:4px;text-decoration-thickness:2px}
 .ttl h1 a:hover,.ttl h1 a:active{text-decoration:underline}
 /* chiffres clés : évolution par rapport au trimestre précédent */
