@@ -34,7 +34,7 @@ main{max-width:1440px;margin:0 auto;padding:0 40px 48px}
 .bc{padding:16px 0 24px;min-height:60px;box-sizing:border-box;font-size:13px;color:var(--b);display:flex;align-items:center;gap:6px}.bc a{color:var(--b);text-decoration:none}.bc .cur{color:var(--fg)}
 .bc .pt{font-size:11px;font-weight:600;background:var(--bg2);border-radius:4px;padding:2px 6px}
 .ttl{display:flex;align-items:center;gap:24px;margin-bottom:16px}.ttl h1{font-size:22px;line-height:32px;margin:0}
-.tabs{display:flex;gap:20px}.tabs a{font-size:13px;line-height:16px;font-weight:600;color:var(--mu);padding:8px 0;cursor:pointer;text-decoration:none}.tabs a.on{color:var(--fg);box-shadow:inset 0 -1px var(--b)}.tabs a:hover{color:var(--b)}
+/* Tabs / Service (DS) : 15 px Bold, interligne 21, hauteur 32, écart 16 ; actif : trait bas 2 px bleu Enedis, libellé #101014 ; défaut #3b3c45 */.tabs{display:flex;gap:16px;align-items:stretch}.tabs a{display:flex;align-items:center;height:32px;box-sizing:border-box;font-size:15px;line-height:21px;font-weight:700;color:#3b3c45;padding:0;cursor:pointer;text-decoration:none}.tabs a.on{color:#101014;box-shadow:inset 0 -2px #1423dc}.tabs a:hover{color:var(--b)}
 .act{margin-left:auto;display:flex;gap:8px;position:relative}
 /* bouton secondaire S */
 .btn{display:inline-flex;align-items:center;gap:4px;height:32px;border:1px solid var(--b);background:transparent;color:var(--b);border-radius:8px;padding:8px;font-size:13px;line-height:16px;cursor:pointer}
@@ -224,7 +224,7 @@ footer{background:#d6daf8;margin-top:24px;padding:40px 0}.fi{max-width:1126px;ma
 .naph{min-height:248px;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--bg2);border-radius:8px;padding:24px;text-align:center;color:var(--b6)}
 .naph .ms{font-size:24px;color:var(--b6)}.naph b{font-size:13px;font-weight:600}.naph p{margin:0;font-size:13px}.naph small{font-size:11px;line-height:16px}
 .naph a{color:var(--b);text-decoration:none;border-bottom:1px solid var(--b);cursor:pointer;display:inline-flex;align-items:center;gap:4px}.naph a .ms{font-size:12px;color:var(--b)}
-.card.na>:not(.ct):not(.naph):not(.cf),.kfs.na>.kgrid,.kfs.na>.sub{display:none!important}
+.card.na>:not(.ct):not(.naph):not(.cf),.kfs.na>.kgrid,.kfs.na .sub{display:none!important}
 /* carte choroplèthe (Dataviz type / Choropleth map, Device = Side column) */
 .f[hidden]{display:none}
 .mapw{display:grid;grid-template-columns:minmax(0,715fr) minmax(0,341fr);gap:32px;align-items:start}
@@ -339,6 +339,12 @@ footer{background:#d6daf8;margin-top:24px;padding:40px 0}.fi{max-width:1126px;ma
 
 /* données négatives : trame de petits « - » dans les légendes (même motif que les cartes et graphiques) */
 .ng{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M1.5 2h3M5.5 6h3M-2.5 6h3' stroke='%23fff' stroke-opacity='.7' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E")!important;background-repeat:repeat!important}.ng.ngl{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M1.5 2h3M5.5 6h3M-2.5 6h3' stroke='%233b3c45' stroke-opacity='.45' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E")!important}
+
+/* variations des chiffres clés : hausse en vert (Semantic/General/Success/fg), baisse en rouge (Semantic/General/Danger/fg) */
+.kev.up{color:#368766}.kev.dn{color:#ad001f}
+
+/* chiffres clés : titre et sous-titre à gauche, toggle Trimestre / Année à droite */
+.kfh{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}.kfs.na .kfh .seg{display:none}
 </style>
 <body>
 <header class="nav"><a class="logo" href="#synthese"><svg width="56" height="52" viewBox="0 0 63 52" aria-hidden="true"><path d="M28.8 52C43.4 52 55.2 40.4 55.2 26S43.4 0 28.8 0 2.4 11.6 2.4 26 14.3 52 28.8 52Z" fill="#1423DC"/><path d="M63 23.5H51.4V30.1H63Z" fill="#82CC00"/><path d="M31.1 23.5H20.5V30.1H31.1Z" fill="#00A57A"/><path d="M52.1 23.5H30.5V30.1H52.1Z" fill="#4BC3C3"/><path d="M20.6 23.5H10V30.1H20.6Z" fill="#FFB700"/><path d="M10.6 23.5H0V30.1H10.6Z" fill="#fff"/></svg><span><b>L’Observatoire français<br>de la transition écologique</b><i>par ENEDIS</i></span></a>
@@ -355,7 +361,7 @@ footer{background:#d6daf8;margin-top:24px;padding:40px 0}.fi{max-width:1126px;ma
  <div class="ttl"><h1><a href="#synthese">Mix de production</a></h1><div class="tabs"><a href="#synthese">Synthèse</a><a href="#installations">Installations raccordées</a><a href="#projets">Projets en attente</a></div>
   <div class="act"><div class="dd" data-menu="dl"><button class="fld"><span class="ms ">download</span>Télécharger<span class="ms ">expand_more</span></button><div class="menu"></div></div><div class="dd" data-menu="sh"><button class="fld"><span class="ms ">share</span>Partager<span class="ms ">expand_more</span></button><div class="menu"></div></div></div></div>
  <section data-tab="synthese">
- <section class="box kfs"><h2>Vue d’ensemble</h2><p class="sub" id="kfoq"></p><div class="kgrid" id="kfo"></div><p class="src">Source : Enedis Open Data - au 20.10.2026 | Périmètre : France continentale, réseau exploité par Enedis</p></section>
+ <section class="box kfs"><div class="kfh"><div><h2 id="kfot">Vue d’ensemble</h2><p class="sub" id="kfoq"></p></div><span class="seg kfmode"><button data-v="q">Trimestre</button><button data-v="y">Année</button></span></div><div class="kgrid" id="kfo"></div><p class="src">Source : Enedis Open Data - au 20.10.2026 | Périmètre : France continentale, réseau exploité par Enedis</p></section>
  <div class="filters syf" id="f-syn"><div class="f"><span class="lab">Valeurs<span class="ms ">info</span></span><span class="seg unit"><button data-v="mw">Puissance</button><button data-v="nb">Nombre</button></span></div><div class="f"><span class="lab">Filière de production<span class="ms ">info</span></span><div class="dd fil"><button class="fld v"><span class="v">Toutes</span><span class="ms ">expand_more</span></button><div class="panel"></div></div></div><div class="f"><span class="lab">Autoconsommation<span class="ms ">info</span></span><div class="dd inj"><button class="fld v"><span class="v">Tous</span><span class="ms ">expand_more</span></button><div class="panel"></div></div></div><div class="f"><span class="lab">Puissance souscrite<span class="ms ">info</span></span><div class="dd tr"><button class="fld v"><span class="v">Toutes</span><span class="ms ">expand_more</span></button><div class="panel"></div></div></div><div class="f"><span class="lab">Stockage<span class="ms ">info</span></span><div class="dd sto"><button class="fld v"><span class="v">Avec et sans</span><span class="ms ">expand_more</span></button><div class="panel"></div></div></div><button class="rst" id="syrst" hidden><span class="ms">restart_alt</span>Réinitialiser</button></div>
  <!-- Graph card / Split view : deux Graph cards / Simple côte à côte -->
  <div class="spv">
@@ -715,16 +721,33 @@ const SKS=makeSlider(document.getElementById('sks'),()=>[i0,i1],(a,b)=>{i0=a;i1=
 window.drawSlider=()=>SKS.render();
 document.querySelectorAll('#tags button').forEach(b=>b.onclick=()=>{const s=b.dataset.s;if(s==='all')sel.clear();else{sel.has(s)?sel.delete(s):sel.add(s);if(sel.size===5)sel.clear();}
  document.querySelectorAll('#tags button').forEach(x=>x.classList.toggle('on',x.dataset.s==='all'?sel.size===0:sel.has(x.dataset.s)));draw()});
-// chiffres clés d'ensemble (données non filtrées)
-function overview(){const t={unit:'mw',inj:null,tr:null,sto:null},P=agg(t,'parc',1),F=agg(t,'fa',null),I=agg(t,'in',null),e=NQ-1,sum=a=>a.reduce((x,y)=>x+y,0);
- const pe=sum(P[e]),pp=sum(P[e-4]),p1=sum(P[e-1]),p5=sum(P[e-5]),gw=v=>v>=1000?(v/1000).toFixed(1).replace('.',','):sp(v),gu=v=>v>=1000?'GW':'MW';
- // évolution par rapport au trimestre précédent : en % pour les volumes, en points pour les taux
- const ev=evoTxt,pt=(a,b)=>{const d=a-b;return (d>0.05?'+':d<-0.05?'−':'')+Math.abs(d).toFixed(1).replace('.',',')+' pt'},rate=(a,b)=>b?(a-b)/Math.abs(b)*100:0,qp='vs '+ql(Q[e-1]);
- const C=[ev(pe,p1),ev(F[e][0],F[e-1][0]),ev(I[e][0],I[e-1][0]),pt(rate(pe,pp),rate(p1,p5)),pt(rate(F[e][0],F[e-4][0]),rate(F[e-1][0],F[e-5][0])),pt(P[e][0]/pe*100,P[e-1][0]/p1*100)];
- const K=[['bolt','Puissance raccordée',gw(pe),gu(pe)],['bolt','Puissance des projets en attente de raccordement',gw(F[e][0]),gu(F[e][0])],['electrical_services','Nouveaux projets',gw(I[e][0]),gu(I[e][0])],
-  ['trending_up','Puissance raccordée depuis le '+ql(Q[e-4]),evoTxt(pe,pp).replace(' %',''),'%'],['trending_up','Évolution de la puissance en attente depuis le '+ql(Q[e-4]),evoTxt(F[e][0],F[e-4][0]).replace(' %',''),'%'],['solar_power','Part du solaire dans la puissance raccordée',(P[e][0]/pe*100).toFixed(1).replace('.',','),'%']];
- document.getElementById('kfo').innerHTML=K.map((k,i)=>`<div class="kf"><span class="kic"><span class="ms f">${k[0]}</span></span><div><p>${k[1]}</p><div class="kv"><b>${k[2]} <small>${k[3]}</small></b><span class="kev">${C[i]} ${qp}</span></div></div></div>`).join('');
- document.getElementById('kfoq').textContent='Au '+ql(Q[e]);}
+// chiffres clés d'ensemble (données non filtrées) ; toggle Trimestre / Année (KFM) :
+// trimestre : flux du trimestre, comparés au trimestre précédent ; année : flux des 4 derniers trimestres, comparés aux 4 précédents, stocks comparés au même trimestre un an plus tôt
+let KFM='q';
+function overview(){const t={unit:'mw',inj:null,tr:null,sto:null},P=agg(t,'parc',1),F=agg(t,'fa',null),I=agg(t,'in',null),e=NQ-1,sum=a=>a.reduce((x,y)=>x+y,0),Y=KFM==='y',d=Y?4:1,b=e-d;
+ const gw=v=>v>=1000?(v/1000).toFixed(1).replace('.',','):sp(v),gu=v=>v>=1000?'GW':'MW',ev=evoTxt,
+  pt=(a,b)=>{const x=a-b;return (x>0.05?'+':x<-0.05?'−':'')+Math.abs(x).toFixed(1).replace('.',',')+' pt'},
+  dm=(a,b)=>{if(a==null||b==null)return '';const x=a-b;return (x>0.05?'+':x<-0.05?'−':'')+Math.abs(x).toFixed(1).replace('.',',')+' mois'};
+ // flux sur la période (1 trimestre ou 4) se terminant au trimestre q
+ const per=(f,q)=>{let v=0;for(let k=0;k<d;k++){if(q-k<1)return null;v+=f(q-k)}return v};
+ const tn={...t,unit:'nb'},Fn=agg(tn,'fa',null),On=agg(tn,'out',null),Pn=agg(tn,'parc',null),pe=q=>sum(P[q]);
+ // temps moyen en attente (estimation, loi de Little) : projets en attente en fin de période / projets sortis sur la période × durée de la période en mois
+ const wt=q=>{const o=per(x=>On[x][0],q);return o>0?Fn[q][0]/o*3*d:null},fm=v=>v==null?'—':v.toFixed(1).replace('.',',');
+ // projets raccordés après la file d'attente, en nombre (estimation, comme la vue Entrées et sorties : hausse du parc plafonnée aux sorties)
+ const ok1=q=>Math.max(0,Math.min(Pn[q][0]-Pn[q-1][0],On[q][0])),okn=q=>per(ok1,q),inp=q=>per(x=>I[x][0],q);
+ // gros chiffres : valeurs de flux sur la période (trimestre, ou 4 derniers trimestres en mode Année) : hausse du parc, variation du stock en attente, nouveaux projets…, comparées à la période précédente
+ const dP=q=>q-d<0?null:pe(q)-pe(q-d),dF=q=>q-d<0?null:F[q][0]-F[q-d][0],dS=q=>q-d<0?null:P[q][0]-P[q-d][0],gs=v=>(v>0?'+':v<0?'−':'')+gw(Math.abs(v)),ce=(a,c)=>a==null||c==null?'':ev(a,c);
+ const sol=q=>{const x=dP(q);return x>0?dS(q)/x*100:null};
+ const K=[['bolt','Puissance raccordée',gs(dP(e)),gu(Math.abs(dP(e))),ce(dP(e),dP(b))],
+  ['bolt','Variation de la puissance en attente',gs(dF(e)),gu(Math.abs(dF(e))),ce(dF(e),dF(b))],
+  ['electrical_services','Nouveaux projets',gw(inp(e)),gu(inp(e)),ce(inp(e),inp(b))],
+  ['solar_power','Part du solaire dans la puissance raccordée',sol(e)==null?'—':sol(e).toFixed(1).replace('.',','),'%',sol(e)==null||sol(b)==null?'':pt(sol(e),sol(b))],
+  ['hourglass_top','Temps moyen en attente de raccordement (estimation)',fm(wt(e)),'mois',dm(wt(e),wt(b)),1]/* 6e élément : couleurs inversées, une baisse du temps d'attente est favorable (vert) */,
+  ['call_split','Projets raccordés (estimation)',sp(okn(e)),'projets',ce(okn(e),okn(b))]];
+ document.getElementById('kfo').innerHTML=K.map(k=>`<div class="kf"><span class="kic"><span class="ms f">${k[0]}</span></span><div><p>${k[1]}</p><div class="kv"><b>${k[2]} <small>${k[3]}</small></b><span class="kev${/^\+/.test(k[4])?(k[5]?' dn':' up'):/^[−-]/.test(k[4])?(k[5]?' up':' dn'):''}">${k[4]}</span></div></div></div>`).join('');
+ // titre selon le toggle : « Au T3 2026 » (trimestre) ou « Du T4 2025 au T3 2026 » (année, 4 derniers trimestres)
+ document.getElementById('kfot').textContent=Y?'Du '+ql(Q[e-3])+' au '+ql(Q[e]):'Au '+ql(Q[e]);document.getElementById('kfoq').textContent=Y?'comparé à la période du '+ql(Q[e-7])+' au '+ql(Q[e-4]):'comparé au '+ql(Q[b]);}
+segm(document.querySelector('.kfs .seg.kfmode'),()=>KFM,v=>{KFM=v;overview()});
 
 /* ---------- Onglets : graphiques en colonnes ---------- */
 // puissance, du plus petit au plus grand : bleu moyen, vert Enedis, jaune, orange (tons 500 des Theme colors ; bleu Enedis réservé à « Tous ») ; mêmes couleurs en évolution et en carte

@@ -28,7 +28,7 @@ main{max-width:1440px;margin:0 auto;padding:0 40px 48px}
 .bc{padding:16px 0 24px;min-height:60px;box-sizing:border-box;font-size:13px;color:var(--b);display:flex;align-items:center;gap:6px}.bc a{color:var(--b);text-decoration:none}.bc .cur{color:var(--fg)}
 .bc .pt{font-size:11px;font-weight:600;background:var(--bg2);border-radius:4px;padding:2px 6px}
 .ttl{display:flex;align-items:center;gap:24px;margin-bottom:16px}.ttl h1{font-size:22px;line-height:32px;margin:0}
-.tabs{display:flex;gap:20px}.tabs a{font-size:13px;line-height:16px;font-weight:600;color:var(--mu);padding:8px 0;cursor:pointer;text-decoration:none}.tabs a.on{color:var(--fg);box-shadow:inset 0 -1px var(--b)}.tabs a:hover{color:var(--b)}
+/* Tabs / Service (DS) : 15 px Bold, interligne 21, hauteur 32, écart 16 ; actif : trait bas 2 px bleu Enedis, libellé #101014 ; défaut #3b3c45 */.tabs{display:flex;gap:16px;align-items:stretch}.tabs a{display:flex;align-items:center;height:32px;box-sizing:border-box;font-size:15px;line-height:21px;font-weight:700;color:#3b3c45;padding:0;cursor:pointer;text-decoration:none}.tabs a.on{color:#101014;box-shadow:inset 0 -2px #1423dc}.tabs a:hover{color:var(--b)}
 .act{margin-left:auto;display:flex;gap:8px;position:relative}
 /* bouton secondaire S */
 .btn{display:inline-flex;align-items:center;gap:4px;height:32px;border:1px solid var(--b);background:transparent;color:var(--b);border-radius:8px;padding:8px;font-size:13px;line-height:16px;cursor:pointer}
@@ -218,7 +218,7 @@ footer{background:#d6daf8;margin-top:24px;padding:40px 0}.fi{max-width:1126px;ma
 .naph{min-height:248px;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--bg2);border-radius:8px;padding:24px;text-align:center;color:var(--b6)}
 .naph .ms{font-size:24px;color:var(--b6)}.naph b{font-size:13px;font-weight:600}.naph p{margin:0;font-size:13px}.naph small{font-size:11px;line-height:16px}
 .naph a{color:var(--b);text-decoration:none;border-bottom:1px solid var(--b);cursor:pointer;display:inline-flex;align-items:center;gap:4px}.naph a .ms{font-size:12px;color:var(--b)}
-.card.na>:not(.ct):not(.naph):not(.cf),.kfs.na>.kgrid,.kfs.na>.sub{display:none!important}
+.card.na>:not(.ct):not(.naph):not(.cf),.kfs.na>.kgrid,.kfs.na .sub{display:none!important}
 /* carte choroplèthe (Dataviz type / Choropleth map, Device = Side column) */
 .f[hidden]{display:none}
 .mapw{display:grid;grid-template-columns:minmax(0,715fr) minmax(0,341fr);gap:32px;align-items:start}
@@ -333,3 +333,9 @@ footer{background:#d6daf8;margin-top:24px;padding:40px 0}.fi{max-width:1126px;ma
 
 /* données négatives : trame de petits « - » dans les légendes (même motif que les cartes et graphiques) */
 .ng{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M1.5 2h3M5.5 6h3M-2.5 6h3' stroke='%23fff' stroke-opacity='.7' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E")!important;background-repeat:repeat!important}.ng.ngl{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M1.5 2h3M5.5 6h3M-2.5 6h3' stroke='%233b3c45' stroke-opacity='.45' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E")!important}
+
+/* variations des chiffres clés : hausse en vert (Semantic/General/Success/fg), baisse en rouge (Semantic/General/Danger/fg) */
+.kev.up{color:#368766}.kev.dn{color:#ad001f}
+
+/* chiffres clés : titre et sous-titre à gauche, toggle Trimestre / Année à droite */
+.kfh{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}.kfs.na .kfh .seg{display:none}

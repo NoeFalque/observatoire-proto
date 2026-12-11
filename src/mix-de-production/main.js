@@ -161,16 +161,33 @@ const SKS=makeSlider(document.getElementById('sks'),()=>[i0,i1],(a,b)=>{i0=a;i1=
 window.drawSlider=()=>SKS.render();
 document.querySelectorAll('#tags button').forEach(b=>b.onclick=()=>{const s=b.dataset.s;if(s==='all')sel.clear();else{sel.has(s)?sel.delete(s):sel.add(s);if(sel.size===5)sel.clear();}
  document.querySelectorAll('#tags button').forEach(x=>x.classList.toggle('on',x.dataset.s==='all'?sel.size===0:sel.has(x.dataset.s)));draw()});
-// chiffres clés d'ensemble (données non filtrées)
-function overview(){const t={unit:'mw',inj:null,tr:null,sto:null},P=agg(t,'parc',1),F=agg(t,'fa',null),I=agg(t,'in',null),e=NQ-1,sum=a=>a.reduce((x,y)=>x+y,0);
- const pe=sum(P[e]),pp=sum(P[e-4]),p1=sum(P[e-1]),p5=sum(P[e-5]),gw=v=>v>=1000?(v/1000).toFixed(1).replace('.',','):sp(v),gu=v=>v>=1000?'GW':'MW';
- // évolution par rapport au trimestre précédent : en % pour les volumes, en points pour les taux
- const ev=evoTxt,pt=(a,b)=>{const d=a-b;return (d>0.05?'+':d<-0.05?'−':'')+Math.abs(d).toFixed(1).replace('.',',')+' pt'},rate=(a,b)=>b?(a-b)/Math.abs(b)*100:0,qp='vs '+ql(Q[e-1]);
- const C=[ev(pe,p1),ev(F[e][0],F[e-1][0]),ev(I[e][0],I[e-1][0]),pt(rate(pe,pp),rate(p1,p5)),pt(rate(F[e][0],F[e-4][0]),rate(F[e-1][0],F[e-5][0])),pt(P[e][0]/pe*100,P[e-1][0]/p1*100)];
- const K=[['bolt','Puissance raccordée',gw(pe),gu(pe)],['bolt','Puissance des projets en attente de raccordement',gw(F[e][0]),gu(F[e][0])],['electrical_services','Nouveaux projets',gw(I[e][0]),gu(I[e][0])],
-  ['trending_up','Puissance raccordée depuis le '+ql(Q[e-4]),evoTxt(pe,pp).replace(' %',''),'%'],['trending_up','Évolution de la puissance en attente depuis le '+ql(Q[e-4]),evoTxt(F[e][0],F[e-4][0]).replace(' %',''),'%'],['solar_power','Part du solaire dans la puissance raccordée',(P[e][0]/pe*100).toFixed(1).replace('.',','),'%']];
- document.getElementById('kfo').innerHTML=K.map((k,i)=>`<div class="kf"><span class="kic"><span class="ms f">${k[0]}</span></span><div><p>${k[1]}</p><div class="kv"><b>${k[2]} <small>${k[3]}</small></b><span class="kev">${C[i]} ${qp}</span></div></div></div>`).join('');
- document.getElementById('kfoq').textContent='Au '+ql(Q[e]);}
+// chiffres clés d'ensemble (données non filtrées) ; toggle Trimestre / Année (KFM) :
+// trimestre : flux du trimestre, comparés au trimestre précédent ; année : flux des 4 derniers trimestres, comparés aux 4 précédents, stocks comparés au même trimestre un an plus tôt
+let KFM='q';
+function overview(){const t={unit:'mw',inj:null,tr:null,sto:null},P=agg(t,'parc',1),F=agg(t,'fa',null),I=agg(t,'in',null),e=NQ-1,sum=a=>a.reduce((x,y)=>x+y,0),Y=KFM==='y',d=Y?4:1,b=e-d;
+ const gw=v=>v>=1000?(v/1000).toFixed(1).replace('.',','):sp(v),gu=v=>v>=1000?'GW':'MW',ev=evoTxt,
+  pt=(a,b)=>{const x=a-b;return (x>0.05?'+':x<-0.05?'−':'')+Math.abs(x).toFixed(1).replace('.',',')+' pt'},
+  dm=(a,b)=>{if(a==null||b==null)return '';const x=a-b;return (x>0.05?'+':x<-0.05?'−':'')+Math.abs(x).toFixed(1).replace('.',',')+' mois'};
+ // flux sur la période (1 trimestre ou 4) se terminant au trimestre q
+ const per=(f,q)=>{let v=0;for(let k=0;k<d;k++){if(q-k<1)return null;v+=f(q-k)}return v};
+ const tn={...t,unit:'nb'},Fn=agg(tn,'fa',null),On=agg(tn,'out',null),Pn=agg(tn,'parc',null),pe=q=>sum(P[q]);
+ // temps moyen en attente (estimation, loi de Little) : projets en attente en fin de période / projets sortis sur la période × durée de la période en mois
+ const wt=q=>{const o=per(x=>On[x][0],q);return o>0?Fn[q][0]/o*3*d:null},fm=v=>v==null?'—':v.toFixed(1).replace('.',',');
+ // projets raccordés après la file d'attente, en nombre (estimation, comme la vue Entrées et sorties : hausse du parc plafonnée aux sorties)
+ const ok1=q=>Math.max(0,Math.min(Pn[q][0]-Pn[q-1][0],On[q][0])),okn=q=>per(ok1,q),inp=q=>per(x=>I[x][0],q);
+ // gros chiffres : valeurs de flux sur la période (trimestre, ou 4 derniers trimestres en mode Année) : hausse du parc, variation du stock en attente, nouveaux projets…, comparées à la période précédente
+ const dP=q=>q-d<0?null:pe(q)-pe(q-d),dF=q=>q-d<0?null:F[q][0]-F[q-d][0],dS=q=>q-d<0?null:P[q][0]-P[q-d][0],gs=v=>(v>0?'+':v<0?'−':'')+gw(Math.abs(v)),ce=(a,c)=>a==null||c==null?'':ev(a,c);
+ const sol=q=>{const x=dP(q);return x>0?dS(q)/x*100:null};
+ const K=[['bolt','Puissance raccordée',gs(dP(e)),gu(Math.abs(dP(e))),ce(dP(e),dP(b))],
+  ['bolt','Variation de la puissance en attente',gs(dF(e)),gu(Math.abs(dF(e))),ce(dF(e),dF(b))],
+  ['electrical_services','Nouveaux projets',gw(inp(e)),gu(inp(e)),ce(inp(e),inp(b))],
+  ['solar_power','Part du solaire dans la puissance raccordée',sol(e)==null?'—':sol(e).toFixed(1).replace('.',','),'%',sol(e)==null||sol(b)==null?'':pt(sol(e),sol(b))],
+  ['hourglass_top','Temps moyen en attente de raccordement (estimation)',fm(wt(e)),'mois',dm(wt(e),wt(b)),1]/* 6e élément : couleurs inversées, une baisse du temps d'attente est favorable (vert) */,
+  ['call_split','Projets raccordés (estimation)',sp(okn(e)),'projets',ce(okn(e),okn(b))]];
+ document.getElementById('kfo').innerHTML=K.map(k=>`<div class="kf"><span class="kic"><span class="ms f">${k[0]}</span></span><div><p>${k[1]}</p><div class="kv"><b>${k[2]} <small>${k[3]}</small></b><span class="kev${/^\+/.test(k[4])?(k[5]?' dn':' up'):/^[−-]/.test(k[4])?(k[5]?' up':' dn'):''}">${k[4]}</span></div></div></div>`).join('');
+ // titre selon le toggle : « Au T3 2026 » (trimestre) ou « Du T4 2025 au T3 2026 » (année, 4 derniers trimestres)
+ document.getElementById('kfot').textContent=Y?'Du '+ql(Q[e-3])+' au '+ql(Q[e]):'Au '+ql(Q[e]);document.getElementById('kfoq').textContent=Y?'comparé à la période du '+ql(Q[e-7])+' au '+ql(Q[e-4]):'comparé au '+ql(Q[b]);}
+segm(document.querySelector('.kfs .seg.kfmode'),()=>KFM,v=>{KFM=v;overview()});
 
 /* ---------- Onglets : graphiques en colonnes ---------- */
 // puissance, du plus petit au plus grand : bleu moyen, vert Enedis, jaune, orange (tons 500 des Theme colors ; bleu Enedis réservé à « Tous ») ; mêmes couleurs en évolution et en carte
