@@ -94,6 +94,55 @@ svg text{font-family:"Public Sans",system-ui,sans-serif}
 .rs .sel.ac{background:var(--b6);box-shadow:0 0 0 3px #fff,0 0 10px rgba(0,0,0,.25);cursor:grabbing}
 .rs .h{position:absolute;top:3px;width:10px;height:10px;border-radius:50%;background:#fff;cursor:ew-resize;transition:all .12s}
 .rs .h.hv,.rs .h.ac{top:2px;width:12px;height:12px;margin-left:-1px}
+.vsw{width:100%}
+/* Graph card / Split view (3707:205068) : deux Graph cards / Simple côte à côte (gap spacing-m), chacune = Filters slot + Card ;
+   colonnes de même hauteur, cards calées en bas (items-end) ; pied (lien + sources | actions) en bas de card */
+/* seuil : en dessous d'une largeur de card --spv-min (soit un Split view < 2 × 504 + 16 = 1024 px), les deux cards passent l'une sous l'autre */
+.spv{--spv-min:504px;display:grid;grid-template-columns:repeat(auto-fit,minmax(max(var(--spv-min),calc((100% - 16px)/2)),1fr));gap:16px;align-items:stretch}.spv+.spv{margin-top:24px}
+.gcs{display:flex;flex-direction:column;justify-content:flex-end;min-width:0}.gcs>.card{flex:1;min-width:0;box-sizing:border-box;display:flex;flex-direction:column}
+.gcs>.card>.cf{margin-top:auto}
+.gcs>.card:not(.sk) .kq,.gcs>.card:not(.sk) .kpi{display:none!important}
+.spv .mapw{grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px}
+/* mode Dimensions = Compact (valeurs Figma du Split view) : font size-xs 12, size-m 14, size-s 13, size-h5 15, size-3xs 10,5 ;
+   spacing xxs 4, xs 6, s 8, sm 12, m 16 */
+.spv .filters{margin:0;padding:16px 0;gap:12px}
+.spv .f{gap:6px}.spv .f .lab{font-size:12px;line-height:14px;gap:6px}
+.spv .seg button{font-size:12px;line-height:14px}.spv .fld{font-size:12px;line-height:14px;gap:6px}.spv .opt{font-size:12px;line-height:14px}
+.spv .card{padding:16px}.spv .card .ct{gap:8px 12px;margin-bottom:16px}.spv .card .ct h2{font-size:15px;line-height:21px}
+.spv .ptag{font-size:12px;line-height:14px;padding:4px 6px}
+.spv .card .maponly{margin-top:16px}
+.spv .cf{margin-top:auto;padding-top:16px;gap:16px 12px}.spv .cf .act{gap:12px}.spv .lk2{font-size:13px}.spv .cf .src{font-size:10.5px;line-height:16px}
+.spv .btn{font-size:12px;line-height:14px}
+.card .maponly{margin-top:20px}.maponly[hidden]{display:none}
+/* Filtres du Split view en mode mobile : Filters Expand (5627:378204), états Close / Close filled ; le libellé garde sa place quand il est masqué.
+   Desktop (≥ 960 px) : liste déroulante sous le champ. Mobile : Modal mobile (5627:379464), alignée en bas. */
+.fx{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:16px 0}.fx:not(.on)>.lab{visibility:hidden}
+.fx>.lab{font-size:13px;line-height:16px;color:var(--fg)}
+.spv .fxb{width:100%;max-width:369px;gap:8px;font-size:13px;line-height:16px}.fxb .v{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.fxb .ms{font-size:16px}.bdg{flex:none;background:var(--bg2);color:#070d4f;font-size:10.5px;line-height:16px;padding:2px 8px;border-radius:20px}.bdg[hidden]{display:none}
+.mdl[hidden]{display:none}
+.mdh{padding:16px 12px 12px;border-bottom:1px solid var(--bd)}.mdh h3{margin:0;font-size:15px;line-height:1.4;font-weight:700;color:#000}
+.mdl .mdc .filters{display:flex;flex-direction:column;align-items:flex-start;gap:24px;padding:16px 12px 12px;margin:0}
+.mdl .mdc .filters .dd{min-width:224px}
+.cls{display:flex;padding:8px;border:1px solid var(--bd);border-radius:6px;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 4px 20px rgba(0,11,131,.07);color:var(--b);cursor:pointer}
+.cls .ms{font-size:24px}.cls:focus-visible{outline:2px solid var(--b);outline-offset:2px}
+@media(min-width:960px){
+ .mdl{position:absolute;top:calc(100% - 12px);left:0;width:min(369px,100%);z-index:60}
+ .mdc{background:var(--bg0,#fff);border-radius:4px;box-shadow:0 4px 20px rgba(4,9,67,.15)}
+ .mdl .mdh,.mdl .mdx{display:none}}
+@media(max-width:959px){
+ .mdl{position:fixed;inset:0;z-index:1000;padding:6px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(0,0,0,.1);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);overscroll-behavior:contain}
+ .mdw{max-height:calc(100% - 54px);display:flex;flex-direction:column}
+ .mdc{background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid var(--bd);border-radius:8px;box-shadow:0 4px 20px rgba(0,11,131,.07);overflow-y:auto;min-height:0}
+ .mdx{position:absolute;top:6px;right:6px}}
+
+.vs{position:relative;height:16px;margin-top:4px;user-select:none;touch-action:none;cursor:pointer;outline:0}
+.vs .track{position:absolute;inset:0;background:#dee0e3;border-radius:8px}
+.vs .ticks{position:absolute;inset:0;z-index:1;pointer-events:none;display:flex;justify-content:space-between;align-items:center;padding:0 5px}.vs .ticks b{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.5)}
+.vs .fill{position:absolute;left:0;top:0;height:16px;min-width:16px;box-sizing:border-box;background:var(--b);border-radius:8px;display:flex;justify-content:flex-end;align-items:center;padding:0 3px;transition:box-shadow .15s,background .15s}.vs .fill i{width:10px;height:10px;border-radius:50%;background:#fff}
+.vs.hv .fill,.vs:focus-visible .fill{box-shadow:0 0 0 3px #fff,0 0 10px rgba(0,0,0,.25)}
+.vs.ac .fill{background:var(--b6);box-shadow:0 0 0 3px #fff,0 0 10px rgba(0,0,0,.25)}
+.vsl{position:relative;height:20px;margin-top:6px;font-size:13px;line-height:16px}.vsl span{position:absolute;top:0;white-space:nowrap}.vsl .mm{color:var(--mu2)}.vsl .se{color:var(--fg);font-weight:600;transform:translateX(-50%);background:#fff;border-radius:99px;padding:2px 0}
 .rsl{position:relative;height:20px;margin:6px 8px 0 72px;font-size:13px;line-height:20px}
 .rsl span{position:absolute;white-space:nowrap}.rsl .mm{color:var(--mu2)}.rsl .se{color:var(--fg);font-weight:700;font-size:14px}
 /* chiffres clés sous le graphique (Key figures List) */
@@ -253,6 +302,37 @@ footer{background:#d6daf8;margin-top:24px;padding:40px 0}.fi{max-width:1126px;ma
 .menu.dlm .f .lab{color:var(--mu)}.menu.dlm .seg{align-self:flex-start}
 .bdl{display:inline-flex;align-items:baseline;gap:4px;align-self:flex-start;border:0;border-radius:8px;background:var(--b);color:var(--bg1);padding:12px 14px;font-size:14px;line-height:16px;cursor:pointer;white-space:nowrap}
 .bdl .ms{font-size:16px;align-self:center;margin-right:4px}.bdl small{font-size:11px;color:var(--bd)}.bdl:hover{background:var(--b6)}
+
+/* Sankey standard (Projets, vue « Flux des projets ») */
+.fxs{display:block;overflow:visible}.fxs .fxf,.fxs .fxn{transition:opacity .15s}.fxs .off{opacity:.12}
+.fxs.hv .fxf:not(.hov),.fxs.hv .fxn:not(.hov){opacity:.25}.fxs .fxf.hov{fill-opacity:.85}
+.fxs .fxa{font-size:12px;fill:#3b3c45}.fxs .fxp,.fxs text{pointer-events:none}.fxs .fxh{fill:transparent;stroke:transparent;stroke-width:14;stroke-linejoin:round;pointer-events:all;cursor:default}.fxs .fxp text{font-size:13px;font-weight:700}.fxs .fxv{font-size:13px;font-weight:700;fill:#0f1aa4}.fxs .fxl{font-size:11px;font-weight:700}
+.fxk[hidden]{display:none}
+
+.filters .f[hidden]{display:none}
+
+/* en-tête sticky (desktop) ; filtres communs de la Synthèse collés dessous */
+@media(min-width:960px){.nav{position:sticky;top:0;z-index:50}}
+.syf{position:sticky;top:var(--navh,92px);z-index:40;margin:24px 0 16px;padding:12px 0;align-items:flex-end}
+/* collé sous l'en-tête : bandeau pleine largeur dans la continuité de l'en-tête sticky, libellés masqués (la valeur « tous » dit le filtre) */
+.syf.stuck::before{content:"";position:absolute;inset:0 calc(50% - 50vw);background:rgba(255,255,255,.9);backdrop-filter:blur(40px);-webkit-backdrop-filter:blur(40px);border-bottom:1px solid var(--bd);box-shadow:0 4px 20px rgba(0,11,131,.07);z-index:-1}
+.syf.stuck .lab{display:none}.syf.stuck{padding:8px 0}
+/* bouton « Réinitialiser » : Button secondaire S du DS (hauteur 32, bord 1 px #1423dc, rayon 8, padding 8, écart 4, Regular 13 #1423dc) */
+.rst{display:inline-flex;align-items:center;gap:4px;align-self:flex-end;height:32px;box-sizing:border-box;border:1px solid var(--b);background:none;color:var(--b);border-radius:8px;padding:0 8px;font:400 13px/16px inherit;font-family:inherit;white-space:nowrap;cursor:pointer}
+.rst .ms{font-size:18px}.rst:hover{background:var(--bg2)}.rst:active{background:#dfe2ff}.rst:focus-visible{outline:2px solid var(--b);outline-offset:2px}.rst[hidden]{display:none}
+/* titre de page : retour à la Synthèse ; onglets alignés sur la ligne de base du titre */
+.ttl{align-items:baseline}.ttl .act{align-self:center}
+.ttl h1 a{color:inherit;text-decoration:none;text-underline-offset:4px;text-decoration-thickness:2px}
+.ttl h1 a:hover,.ttl h1 a:active{text-decoration:underline}
+/* chiffres clés : évolution par rapport au trimestre précédent */
+.kv{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.kev{font-size:12px;line-height:16px;color:var(--mu2);white-space:nowrap}
+
+/* Main navigation desktop : transparente au repos ; au scroll, version sticky minifiée avec fond (blanc 90 % + flou 40) et ombre (DS header.md, GLO-011) */
+@media(min-width:960px){.nav{background:transparent;box-shadow:none;transition:padding .2s}
+ .nav.stk{padding-top:10px;padding-bottom:10px;background:rgba(255,255,255,.9);backdrop-filter:blur(40px);-webkit-backdrop-filter:blur(40px);box-shadow:0 4px 20px rgba(0,11,131,.07)}
+ .nav.stk .logo svg{width:40px;height:37px}.nav .logo svg{transition:width .2s,height .2s}
+ .nav.stk~main .syf.stuck::before{box-shadow:0 4px 20px rgba(0,11,131,.07)}}
 </style>
 <body>
 <header class="nav"><a class="logo" href="#synthese"><svg width="56" height="52" viewBox="0 0 63 52" aria-hidden="true"><path d="M28.8 52C43.4 52 55.2 40.4 55.2 26S43.4 0 28.8 0 2.4 11.6 2.4 26 14.3 52 28.8 52Z" fill="#1423DC"/><path d="M63 23.5H51.4V30.1H63Z" fill="#82CC00"/><path d="M31.1 23.5H20.5V30.1H31.1Z" fill="#00A57A"/><path d="M52.1 23.5H30.5V30.1H52.1Z" fill="#4BC3C3"/><path d="M20.6 23.5H10V30.1H20.6Z" fill="#FFB700"/><path d="M10.6 23.5H0V30.1H10.6Z" fill="#fff"/></svg><span><b>L’Observatoire français<br>de la transition écologique</b><i>par ENEDIS</i></span></a>
@@ -266,14 +346,51 @@ footer{background:#d6daf8;margin-top:24px;padding:40px 0}.fi{max-width:1126px;ma
  <nav id="mnav" aria-label="Menu principal"><a data-nav="Graphiques">Graphiques <span class="ms dk">expand_more</span><span class="ms mb">chevron_right</span></a><a data-nav="Décryptages">Décryptages</a><a data-nav="Services">Services <span class="ms dk">expand_more</span><span class="ms mb">chevron_right</span></a><a data-nav="Open Data">Open Data <span class="ms">north_east</span></a><a class="fav" data-nav="fav" aria-label="Mes favoris"><span class="ms ">bookmarks</span></a></nav></header>
 <main>
  <div class="bc"><a href="#"><span class="ms f">home</span></a><span class="ms ">chevron_right</span><a href="#">Services</a><span class="ms ">chevron_right</span><a href="#synthese">Mix de production</a><span class="ms ">chevron_right</span><span class="cur" id="crumb">Synthèse</span><span class="pbc ctx" id="ctxbc"></span></div>
- <div class="ttl"><h1>Mix de production</h1><div class="tabs"><a href="#synthese">Synthèse</a><a href="#installations">Installations raccordées</a><a href="#projets">Projets en attente</a></div>
+ <div class="ttl"><h1><a href="#synthese">Mix de production</a></h1><div class="tabs"><a href="#synthese">Synthèse</a><a href="#installations">Installations raccordées</a><a href="#projets">Projets en attente</a></div>
   <div class="act"><div class="dd" data-menu="dl"><button class="fld"><span class="ms ">download</span>Télécharger<span class="ms ">expand_more</span></button><div class="menu"></div></div><div class="dd" data-menu="sh"><button class="fld"><span class="ms ">share</span>Partager<span class="ms ">expand_more</span></button><div class="menu"></div></div></div></div>
  <section data-tab="synthese">
  <section class="box kfs"><h2>Vue d’ensemble</h2><p class="sub" id="kfoq"></p><div class="kgrid" id="kfo"></div><p class="src">Source : Enedis Open Data - au 20.10.2026 | Périmètre : France continentale, réseau exploité par Enedis</p></section>
- <div class="filters"><div class="f"><span class="lab">Affichage<span class="ms ">info</span></span><span class="seg unit"><button data-v="mw">Puissance</button><button data-v="nb">Nombre de sites</button></span></div><div class="f"><span class="lab">Usage de la production<span class="ms ">info</span></span><div class="dd inj"><button class="fld v"><span class="v">Tous</span><span class="ms ">expand_more</span></button><div class="panel"></div></div></div><div class="f"><span class="lab">Stockage<span class="ms ">info</span></span><div class="dd sto"><button class="fld v"><span class="v">Avec et sans</span><span class="ms ">expand_more</span></button><div class="panel"></div></div></div></div>
- <section class="box card">
+ <div class="filters syf" id="f-syn"><div class="f"><span class="lab">Valeurs<span class="ms ">info</span></span><span class="seg unit"><button data-v="mw">Puissance</button><button data-v="nb">Nombre</button></span></div><div class="f"><span class="lab">Filière de production<span class="ms ">info</span></span><div class="dd fil"><button class="fld v"><span class="v">Toutes</span><span class="ms ">expand_more</span></button><div class="panel"></div></div></div><div class="f"><span class="lab">Usage de la production<span class="ms ">info</span></span><div class="dd inj"><button class="fld v"><span class="v">Tous</span><span class="ms ">expand_more</span></button><div class="panel"></div></div></div><div class="f"><span class="lab">Puissance de l’installation<span class="ms ">info</span></span><div class="dd tr"><button class="fld v"><span class="v">Toutes</span><span class="ms ">expand_more</span></button><div class="panel"></div></div></div><div class="f"><span class="lab">Stockage<span class="ms ">info</span></span><div class="dd sto"><button class="fld v"><span class="v">Avec et sans</span><span class="ms ">expand_more</span></button><div class="panel"></div></div></div><button class="rst" id="syrst" hidden><span class="ms">restart_alt</span>Réinitialiser</button></div>
+ <!-- Graph card / Split view : deux Graph cards / Simple côte à côte -->
+ <div class="spv">
+ <div class="gcs">
+ <section class="box card" id="sy1"><div class="ct"><h2><span class="t"></span><span class="ms ">help</span></h2><span class="ptag"><span class="ms ">lan</span>Réseau Enedis : couverture partielle <span class="ms ">help</span></span></div><div class="tags"></div><p class="ytitle"></p><div class="plot"></div><div class="f maponly" hidden><span class="lab">Choisir une période<span class="ms ">info</span></span><div class="vsw"></div></div><div class="sl"></div><p class="kq"></p><div class="kpi"></div>
+  <div class="cf"><div><a class="lk2" href="#"><span class="ms ">bolt</span>Installations de production <span class="n">5 ›</span></a><p class="src">Source : Enedis Open Data - au 20.10.2026 | Périmètre : France continentale, réseau exploité par Enedis</p></div>
+  <div class="act"><button class="btn" title="Ajouter aux favoris"><span class="ms ">bookmark</span></button><div class="dd" data-menu="ex"><button class="btn"><span class="ms ">share</span><span class="lbl">Exporter et partager</span><span class="ms ">expand_more</span></button><div class="menu"></div></div></div></div></section>
+ </div>
+ <div class="gcs">
+ <section class="box card fxk" id="sy2"><div class="ct"><h2><span class="t">Flux des projets en attente de raccordement, d’un trimestre à l’autre</span><span class="ms ">help</span></h2><span class="ptag"><span class="ms ">lan</span>Réseau Enedis : couverture partielle <span class="ms ">help</span></span></div>
+ <div class="tags fxt"><button data-k="all" class="on">Tous</button><button data-k="parc"><i style="background:#4bc3c3"></i>Parc raccordé</button><button data-k="fa"><i style="background:#1423dc"></i>Projets en attente</button><button data-k="in"><i style="background:#96cd32"></i>Nouveaux projets</button><button data-k="ok"><i style="background:linear-gradient(90deg,#1423dc,#4bc3c3)"></i>Raccordés</button><button data-k="ab"><i style="background:#eb6e3c"></i>Abandonnés</button></div>
+ <p class="ytitle"></p><svg class="fxs" width="100%" viewBox="0 0 1320 440"></svg><div class="sl"></div>
+ <div class="cf"><div><a class="lk2" href="#"><span class="ms ">bolt</span>Projets de production en attente de raccordement <span class="n">5 ›</span></a><p class="src">Source : Enedis Open Data - au 20.10.2026 | Périmètre : France continentale, réseau exploité par Enedis. Raccordés et abandonnés : estimations (hausse du parc ; sorties − raccordés).</p></div>
+  <div class="act"><button class="btn" title="Ajouter aux favoris"><span class="ms ">bookmark</span></button><div class="dd" data-menu="ex"><button class="btn"><span class="ms ">share</span><span class="lbl">Exporter et partager</span><span class="ms ">expand_more</span></button><div class="menu"></div></div></div></div></section>
+ </div>
+ </div>
+ <div class="spv">
+ <div class="gcs">
+ <section class="box card" id="sy3"><div class="ct"><h2><span class="t"></span><span class="ms ">help</span></h2><span class="ptag"><span class="ms ">lan</span>Réseau Enedis : couverture partielle <span class="ms ">help</span></span></div><div class="tags"></div><p class="ytitle"></p><div class="plot"></div><div class="f maponly" hidden><span class="lab">Choisir une période<span class="ms ">info</span></span><div class="vsw"></div></div><div class="sl"></div><p class="kq"></p><div class="kpi"></div>
+  <div class="cf"><div><a class="lk2" href="#"><span class="ms ">bolt</span>Installations de production <span class="n">5 ›</span></a><p class="src">Source : Enedis Open Data - au 20.10.2026 | Périmètre : France continentale, réseau exploité par Enedis</p></div>
+  <div class="act"><button class="btn" title="Ajouter aux favoris"><span class="ms ">bookmark</span></button><div class="dd" data-menu="ex"><button class="btn"><span class="ms ">share</span><span class="lbl">Exporter et partager</span><span class="ms ">expand_more</span></button><div class="menu"></div></div></div></div></section>
+ </div>
+ <div class="gcs">
+ <section class="box card" id="sy4"><div class="ct"><h2><span class="t"></span><span class="ms ">help</span></h2><span class="ptag"><span class="ms ">lan</span>Réseau Enedis : couverture partielle <span class="ms ">help</span></span></div><div class="tags"></div><p class="ytitle"></p><div class="plot"></div><div class="f maponly" hidden><span class="lab">Choisir une période<span class="ms ">info</span></span><div class="vsw"></div></div><div class="sl"></div><p class="kq"></p><div class="kpi"></div>
+  <div class="cf"><div><a class="lk2" href="#"><span class="ms ">bolt</span>Installations de production <span class="n">5 ›</span></a><p class="src">Source : Enedis Open Data - au 20.10.2026 | Périmètre : France continentale, réseau exploité par Enedis</p></div>
+  <div class="act"><button class="btn" title="Ajouter aux favoris"><span class="ms ">bookmark</span></button><div class="dd" data-menu="ex"><button class="btn"><span class="ms ">share</span><span class="lbl">Exporter et partager</span><span class="ms ">expand_more</span></button><div class="menu"></div></div></div></div></section>
+ </div>
+ </div>
+ </section>
+ <section data-tab="installations" id="cc-installations" hidden><div class="vl"><p class="lab"><span></span><span class="ms ">info</span></p><div class="vrow"></div></div><div class="filters"><div class="f"><span class="lab">Affichage<span class="ms ">info</span></span><span class="seg msr"><button data-v="parc">Parc raccordé</button><button data-v="new">Nouvelles installations</button></span></div><div class="f"><span class="lab">Valeurs<span class="ms ">info</span></span><span class="seg unit"><button data-v="mw">Puissance installée</button><button data-v="nb">Nombre d’installations</button></span></div><div class="f sc"><span class="lab">Représentation<span class="ms ">info</span></span><span class="seg rep" role="group" aria-label="Représentation"><button data-v="evo"><span class="ms">bar_chart</span>Évolution</button><button data-v="map"><span class="ms">map</span>Carte</button></span></div><div class="f"><span class="lab">Filière de production<span class="ms ">info</span></span><div class="dd fil"><button class="fld v"><span class="v">Toutes</span><span class="ms ">expand_more</span></button><div class="panel"></div></div></div><div class="f"><span class="lab">Usage de la production<span class="ms ">info</span></span><div class="dd inj"><button class="fld v"><span class="v">Tous</span><span class="ms ">expand_more</span></button><div class="panel"></div></div></div><div class="f"><span class="lab">Puissance de l’installation<span class="ms ">info</span></span><div class="dd tr"><button class="fld v"><span class="v">Toutes</span><span class="ms ">expand_more</span></button><div class="panel"></div></div></div><div class="f"><span class="lab">Stockage<span class="ms ">info</span></span><div class="dd sto"><button class="fld v"><span class="v">Avec et sans</span><span class="ms ">expand_more</span></button><div class="panel"></div></div></div></div>
+ <section class="box card" ><div class="ct"><h2><span class="t"></span><span class="ms ">help</span></h2><span class="ptag"><span class="ms ">lan</span>Réseau Enedis : couverture partielle <span class="ms ">help</span></span></div>
+ <div class="tags"></div><p class="ytitle"></p><div class="plot"></div><div class="f maponly" hidden><span class="lab">Choisir une période<span class="ms ">info</span></span><div class="vsw"></div></div><div class="sl"></div><p class="kq"></p><div class="kpi"></div><div class="cf"><div><a class="lk2" href="#"><span class="ms ">bolt</span>Installations de production <span class="n">5 ›</span></a><p class="src">Source : Enedis Open Data - au 20.10.2026 | Périmètre : France continentale, réseau exploité par Enedis</p></div>
+  <div class="act"><button class="btn" title="Ajouter aux favoris"><span class="ms ">bookmark</span></button><div class="dd" data-menu="ex"><button class="btn"><span class="ms ">share</span><span class="lbl">Exporter et partager</span><span class="ms ">expand_more</span></button><div class="menu"></div></div></div></div></section></section>
+ <section data-tab="projets" id="cc-projets" hidden><div class="vl"><p class="lab"><span></span><span class="ms ">info</span></p><div class="vrow"></div></div><div class="filters"><div class="f"><span class="lab">Valeurs<span class="ms ">info</span></span><span class="seg unit"><button data-v="mw">Puissance</button><button data-v="nb">Nombre de projets</button></span></div><div class="f sc"><span class="lab">Représentation<span class="ms ">info</span></span><span class="seg rep" role="group" aria-label="Représentation"><button data-v="evo"><span class="ms">bar_chart</span>Évolution</button><button data-v="stk" hidden><span class="ms">stacked_bar_chart</span>Colonnes et flux</button><button data-v="flux" hidden><span class="ms">account_tree</span>Sankey</button><button data-v="map"><span class="ms">map</span>Carte</button></span></div><div class="f"><span class="lab">Statut des projets<span class="ms ">info</span></span><span class="seg stt"><button data-v="fa">En attente</button><button data-v="in">Nouvelles entrées</button><button data-v="ok">Raccordés</button><button data-v="ab">Abandonnés</button></span></div><div class="f"><span class="lab">Filière de production<span class="ms ">info</span></span><div class="dd fil"><button class="fld v"><span class="v">Toutes</span><span class="ms ">expand_more</span></button><div class="panel"></div></div></div><div class="f"><span class="lab">Usage de la production<span class="ms ">info</span></span><div class="dd inj"><button class="fld v"><span class="v">Tous</span><span class="ms ">expand_more</span></button><div class="panel"></div></div></div><div class="f"><span class="lab">Puissance de l’installation<span class="ms ">info</span></span><div class="dd tr"><button class="fld v"><span class="v">Toutes</span><span class="ms ">expand_more</span></button><div class="panel"></div></div></div><div class="f"><span class="lab">Stockage<span class="ms ">info</span></span><div class="dd sto"><button class="fld v"><span class="v">Avec et sans</span><span class="ms ">expand_more</span></button><div class="panel"></div></div></div></div>
+ <section class="box card" ><div class="ct"><h2><span class="t"></span><span class="ms ">help</span></h2><span class="ptag"><span class="ms ">lan</span>Réseau Enedis : couverture partielle <span class="ms ">help</span></span></div>
+ <div class="tags"></div><p class="ytitle"></p><div class="plot"></div><div class="f maponly" hidden><span class="lab">Choisir une période<span class="ms ">info</span></span><div class="vsw"></div></div><div class="sl"></div><p class="kq"></p><div class="kpi"></div><div class="cf"><div><a class="lk2" href="#"><span class="ms ">bolt</span>Projets de production en attente de raccordement <span class="n">5 ›</span></a><p class="src">Source : Enedis Open Data - au 20.10.2026 | Périmètre : France continentale, réseau exploité par Enedis</p></div>
+  <div class="act"><button class="btn" title="Ajouter aux favoris"><span class="ms ">bookmark</span></button><div class="dd" data-menu="ex"><button class="btn"><span class="ms ">share</span><span class="lbl">Exporter et partager</span><span class="ms ">expand_more</span></button><div class="menu"></div></div></div></div></section>
+ <!-- Sankey standard : tout en flux (vue « Flux des projets ») -->
+ <section class="box card sk" hidden>
   <div class="ct"><h2>Installations de production raccordées et en attente de raccordement <span class="ms ">help</span></h2><span class="ptag"><span class="ms ">lan</span>Réseau Enedis : couverture partielle <span class="ms ">help</span></span></div>
-  <div class="tags" id="tags"><button data-s="all" class="on">Tous</button><button data-s="parc"><i style="background:#62c09a"></i>Parc raccordé</button><button data-s="fa"><i style="background:#1423dc"></i>Projets en attente</button><button data-s="in"><i style="background:#cacfff"></i>Nouveaux projets</button><button data-s="ok"><i style="background:linear-gradient(90deg,#1423dc,#62c09a)"></i>Raccordés</button><button data-s="ab"><i style="background:#eb6e3c"></i>Abandonnés</button></div>
+  <div class="tags" id="tags"><button data-s="all" class="on">Tous</button><button data-s="parc"><i style="background:#4bc3c3"></i>Parc raccordé</button><button data-s="fa"><i style="background:#1423dc"></i>Projets en attente</button><button data-s="in"><i style="background:#96cd32"></i>Nouveaux projets</button><button data-s="ok"><i style="background:linear-gradient(90deg,#1423dc,#4bc3c3)"></i>Raccordés</button><button data-s="ab"><i style="background:#eb6e3c"></i>Abandonnés</button></div>
   <p class="ytitle" id="yt"></p>
   <svg id="c" width="100%" viewBox="0 0 1320 470"></svg>
   <div id="sks"></div>
@@ -282,14 +399,11 @@ footer{background:#d6daf8;margin-top:24px;padding:40px 0}.fi{max-width:1126px;ma
   <div class="kr"><div><b>Projets en attente rapportés au parc raccordé</b><p>Projets en attente de raccordement divisés par le parc déjà raccordé</p></div><div><strong id="kfr"></strong><p id="kfr2"></p></div></div>
   <div class="cf"><div><a class="lk2" href="#"><span class="ms ">bolt</span>Installations de production <span class="n">5 ›</span></a><p class="src">Source : Enedis Open Data - au 20.10.2026 | Périmètre : France continentale, réseau exploité par Enedis. Raccordés et abandonnés : estimations (hausse du parc ; sorties − raccordés).</p></div>
   <div class="act"><button class="btn" title="Ajouter aux favoris"><span class="ms ">bookmark</span></button><div class="dd" data-menu="ex"><button class="btn"><span class="ms ">share</span><span class="lbl">Exporter et partager</span><span class="ms ">expand_more</span></button><div class="menu"></div></div></div></div>
- </section></section>
- <section data-tab="installations" id="cc-installations" hidden><div class="vl"><p class="lab"><span></span><span class="ms ">info</span></p><div class="vrow"></div></div><div class="filters"><div class="f"><span class="lab">Affichage<span class="ms ">info</span></span><span class="seg unit"><button data-v="mw">Puissance installée</button><button data-v="nb">Nombre d’installations</button></span></div><div class="f sc"><span class="lab">Représentation<span class="ms ">info</span></span><span class="seg rep" role="group" aria-label="Représentation"><button data-v="evo"><span class="ms">bar_chart</span>Évolution</button><button data-v="map"><span class="ms">map</span>Carte</button></span></div><div class="f"><span class="lab">Usage de la production<span class="ms ">info</span></span><div class="dd inj"><button class="fld v"><span class="v">Tous</span><span class="ms ">expand_more</span></button><div class="panel"></div></div></div><div class="f"><span class="lab">Puissance de l’installation<span class="ms ">info</span></span><div class="dd tr"><button class="fld v"><span class="v">Toutes</span><span class="ms ">expand_more</span></button><div class="panel"></div></div></div><div class="f"><span class="lab">Stockage<span class="ms ">info</span></span><div class="dd sto"><button class="fld v"><span class="v">Avec et sans</span><span class="ms ">expand_more</span></button><div class="panel"></div></div></div><div class="f maponly" hidden><span class="lab">Choisir une période<span class="ms ">info</span></span><div class="dd per"><button class="fld v"><span class="v"></span><span class="ms ">expand_more</span></button><div class="panel"></div></div></div></div>
- <section class="box card" ><div class="ct"><h2><span class="t"></span><span class="ms ">help</span></h2><span class="ptag"><span class="ms ">lan</span>Réseau Enedis : couverture partielle <span class="ms ">help</span></span></div>
- <div class="tags"></div><p class="ytitle"></p><div class="plot"></div><div class="sl"></div><p class="kq"></p><div class="kpi"></div><div class="cf"><div><a class="lk2" href="#"><span class="ms ">bolt</span>Installations de production <span class="n">5 ›</span></a><p class="src">Source : Enedis Open Data - au 20.10.2026 | Périmètre : France continentale, réseau exploité par Enedis</p></div>
-  <div class="act"><button class="btn" title="Ajouter aux favoris"><span class="ms ">bookmark</span></button><div class="dd" data-menu="ex"><button class="btn"><span class="ms ">share</span><span class="lbl">Exporter et partager</span><span class="ms ">expand_more</span></button><div class="menu"></div></div></div></div></section></section>
- <section data-tab="projets" id="cc-projets" hidden><div class="vl"><p class="lab"><span></span><span class="ms ">info</span></p><div class="vrow"></div></div><div class="filters"><div class="f"><span class="lab">Affichage<span class="ms ">info</span></span><span class="seg unit"><button data-v="mw">Puissance</button><button data-v="nb">Nombre de projets</button></span></div><div class="f sc"><span class="lab">Représentation<span class="ms ">info</span></span><span class="seg rep" role="group" aria-label="Représentation"><button data-v="evo"><span class="ms">bar_chart</span>Évolution</button><button data-v="map"><span class="ms">map</span>Carte</button></span></div><div class="f"><span class="lab">Usage de la production<span class="ms ">info</span></span><div class="dd inj"><button class="fld v"><span class="v">Tous</span><span class="ms ">expand_more</span></button><div class="panel"></div></div></div><div class="f"><span class="lab">Puissance de l’installation<span class="ms ">info</span></span><div class="dd tr"><button class="fld v"><span class="v">Toutes</span><span class="ms ">expand_more</span></button><div class="panel"></div></div></div><div class="f"><span class="lab">Stockage<span class="ms ">info</span></span><div class="dd sto"><button class="fld v"><span class="v">Avec et sans</span><span class="ms ">expand_more</span></button><div class="panel"></div></div></div><div class="f maponly" hidden><span class="lab">Choisir une période<span class="ms ">info</span></span><div class="dd per"><button class="fld v"><span class="v"></span><span class="ms ">expand_more</span></button><div class="panel"></div></div></div></div>
- <section class="box card" ><div class="ct"><h2><span class="t"></span><span class="ms ">help</span></h2><span class="ptag"><span class="ms ">lan</span>Réseau Enedis : couverture partielle <span class="ms ">help</span></span></div>
- <div class="tags"></div><p class="ytitle"></p><div class="plot"></div><div class="sl"></div><p class="kq"></p><div class="kpi"></div><div class="cf"><div><a class="lk2" href="#"><span class="ms ">bolt</span>Projets de production en attente de raccordement <span class="n">5 ›</span></a><p class="src">Source : Enedis Open Data - au 20.10.2026 | Périmètre : France continentale, réseau exploité par Enedis</p></div>
+ </section>
+ <section class="box card fxk" id="fxk" hidden><div class="ct"><h2><span class="t">Flux des projets en attente de raccordement, d’un trimestre à l’autre</span><span class="ms ">help</span></h2><span class="ptag"><span class="ms ">lan</span>Réseau Enedis : couverture partielle <span class="ms ">help</span></span></div>
+ <div class="tags fxt"><button data-k="all" class="on">Tous</button><button data-k="parc"><i style="background:#4bc3c3"></i>Parc raccordé</button><button data-k="fa"><i style="background:#1423dc"></i>Projets en attente</button><button data-k="in"><i style="background:#96cd32"></i>Nouveaux projets</button><button data-k="ok"><i style="background:linear-gradient(90deg,#1423dc,#4bc3c3)"></i>Raccordés</button><button data-k="ab"><i style="background:#eb6e3c"></i>Abandonnés</button></div>
+ <p class="ytitle"></p><svg class="fxs" width="100%" viewBox="0 0 1320 440"></svg><div class="sl"></div>
+ <div class="cf"><div><a class="lk2" href="#"><span class="ms ">bolt</span>Projets de production en attente de raccordement <span class="n">5 ›</span></a><p class="src">Source : Enedis Open Data - au 20.10.2026 | Périmètre : France continentale, réseau exploité par Enedis. Raccordés et abandonnés : estimations (hausse du parc ; sorties − raccordés).</p></div>
   <div class="act"><button class="btn" title="Ajouter aux favoris"><span class="ms ">bookmark</span></button><div class="dd" data-menu="ex"><button class="btn"><span class="ms ">share</span><span class="lbl">Exporter et partager</span><span class="ms ">expand_more</span></button><div class="menu"></div></div></div></div></section></section>
 </main>
 <footer><div class="fi"><div class="news"><div><b>Restez informés !</b><span>#ObsTransitionEcologique</span></div><div class="socs"><i>in</i><i>𝕏</i></div></div>
@@ -306,9 +420,11 @@ const FIL=[['pv','Photovoltaïque','#ffc328'],['eo','Éolien','#96cd32'],['hy','
 const INJ=[['t','Injection totale'],['s','Injection du surplus'],['a','Autoconsommation sans injection']];
 const TRL=['Moins de 36 kVA','36 à 100 kVA','100 à 250 kVA','Plus de 250 kVA'];
 const M={parc:6,fa:8,in:10,out:12},INJK=['t','s','a'];
-const ST={synthese:{unit:'mw',inj:null,tr:null,sto:null},installations:{unit:'mw',inj:null,tr:null,sto:null,view:'hist',sel:new Set(),a:0,b:NQ-1,rep:'evo',mq:NQ-1},projets:{unit:'mw',inj:null,tr:null,sto:null,view:'hist',sel:new Set(),a:0,b:NQ-1,rep:'evo',mq:NQ-1}};
+const ST={synthese:{unit:'mw',fil:null,inj:null,tr:null,sto:null},installations:{ms:'parc',unit:'mw',fil:null,inj:null,tr:null,sto:null,view:'hist',sel:new Set(),a:0,b:NQ-1,rep:'evo',mq:NQ-1},projets:{st:'fa',unit:'mw',fil:null,inj:null,tr:null,sto:null,view:'hist',sel:new Set(),a:0,b:NQ-1,rep:'evo',mq:NQ-1}};
 // ligne du cube : [trimestre, département, filière, modalité, tranche, stockage (0 oui / 1 non / 2 n.d.), parc MW, parc nb, attente MW, attente nb, entrées MW, entrées nb, sorties MW, sorties nb]
-const pass=(r,s)=>!(s.inj&&!s.inj.has(INJK[r[3]]))&&(!s.tr||s.tr.has(String(r[4])))&&(!s.sto||(r[5]===0&&s.sto.has('o'))||(r[5]===1&&s.sto.has('n')));
+// dimension représentée sur le graphique (séries) : son select est masqué et son filtre ignoré
+const DIMV={hist:'fil',power:'tr',inj:'inj'};
+const pass=(r,s)=>{const d=DIMV[s.view];return !(d!=='fil'&&s.fil&&!s.fil.has(String(r[2])))&&!(d!=='inj'&&s.inj&&!s.inj.has(INJK[r[3]]))&&(d==='tr'||!s.tr||s.tr.has(String(r[4])))&&(!s.sto||(r[5]===0&&s.sto.has('o'))||(r[5]===1&&s.sto.has('n')))};
 // agrégat : m = clé de mesure, by = null | 1 (filière) | 2 (modalité) | 3 (tranche)
 function agg(s,m,by){const n=by===1?7:by===2?3:by===3?4:1,o=Q.map(()=>new Array(n).fill(0)),c=M[m]+(s.unit==='mw'?0:1);
  for(const r of ROWS){if(!pass(r,s))continue;o[r[0]][by?r[by+1]:0]+=r[c];}return o}
@@ -384,22 +500,39 @@ window.makeSlider=function(root,get,set,minSpan){root.innerHTML='<div class="rs"
  const W=()=>rs.clientWidth,pos=i=>i/(NQ-1)*(W()-16);
  const idx=x=>Math.max(0,Math.min(NQ-1,Math.round((x-8)/(W()-16)*(NQ-1))));
  const render=()=>{const [a,b]=get(),xa=pos(a),xb=pos(b);sl.style.left=xa+'px';sl.style.width=(xb-xa+16)+'px';h1.style.left=(xa+3)+'px';h2.style.left=(xb+3)+'px';
-  const L=(i,c,x,t)=>`<span class="${c}" style="left:${x}px;transform:translateX(${t})">${ql(Q[i])}</span>`;
+  const L=(i,c,x,t,tx)=>`<span class="${c}" style="left:${x}px;transform:translateX(${t})">${tx||ql(Q[i])}</span>`;
+  // sélection trop courte pour deux libellés (moitié de card côte à côte) : un seul libellé « début – fin »
+  if(xb+16-xa<124){const c=Math.min(Math.max((xa+xb+16)/2,72),W()-72);
+   lb.innerHTML=(a>0&&c-72>=60?L(0,'mm',0,'0'):'')+(b<NQ-1&&W()-(c+72)>=60?L(NQ-1,'mm',W(),'-100%'):'')+L(a,'se',c,'-50%',ql(Q[a])+' – '+ql(Q[b]));return}
   lb.innerHTML=(a>0?L(0,'mm',0,'0'):'')+(b<NQ-1?L(NQ-1,'mm',W(),'-100%'):'')+L(a,'se',xa,a===0?'0':'-10%')+L(b,'se',xb+16,b===NQ-1?'-100%':'-90%')};
  const hv=(el,on)=>el.classList.toggle('hv',on);
  [h1,h2,sl].forEach(el=>{el.onpointerenter=()=>hv(el,true);el.onpointerleave=()=>hv(el,false)});
  const drag=(el,fn,cls)=>{el.onpointerdown=e=>{e.preventDefault();e.stopPropagation();el.setPointerCapture(e.pointerId);const r=rs.getBoundingClientRect(),sx=e.clientX,[s0,s1]=get();(cls||el).classList.add('ac');
   el.onpointermove=m=>{fn(m.clientX-r.left,m.clientX-sx,s0,s1);render()};el.onpointerup=()=>{el.onpointermove=null;(cls||el).classList.remove('ac')}}};
- drag(h1,x=>{const[,b]=get();set(Math.min(idx(x),b-minSpan),b)},null);
- drag(h2,x=>{const[a]=get();set(a,Math.max(idx(x),a+minSpan))},null);
+ drag(h1,(x,dx,s0,s1)=>{const i=idx(x);if(i>s1)set(s1,i);else set(Math.min(i,s1-minSpan),s1)},null);
+ drag(h2,(x,dx,s0,s1)=>{const i=idx(x);if(i<s0)set(i,s0);else set(s0,Math.max(i,s0+minSpan))},null);
  drag(sl,(x,dx,s0,s1)=>{const d=Math.round(dx/(W()-16)*(NQ-1)),n=s1-s0,a=Math.max(0,Math.min(NQ-1-n,s0+d));set(a,a+n)},null);
+ addEventListener('resize',render);return {render}};
+// value slider (Chart molecules/Value Slider) : une seule poignée, sélection d'un trimestre ; lo() = premier trimestre sélectionnable
+window.makeValueSlider=function(root,get,set,lo){root.innerHTML='<div class="vs" role="slider" tabindex="0"><div class="track"></div><div class="ticks"></div><div class="fill"><i></i></div></div><div class="vsl"></div>';
+ const vs=root.querySelector('.vs'),fill=vs.querySelector('.fill'),tk=vs.querySelector('.ticks'),lb=root.querySelector('.vsl');
+ const W=()=>vs.clientWidth,span=()=>Math.max(1,NQ-1-lo()),pos=i=>(i-lo())/span()*(W()-16);
+ const idx=x=>Math.max(lo(),Math.min(NQ-1,Math.round(lo()+(x-8)/(W()-16)*span())));
+ const render=()=>{if(!W())return;const v=get(),x=pos(v),c=Math.min(Math.max(x+8,26),W()-26);
+  fill.style.width=(x+16)+'px';tk.innerHTML=Array(NQ-lo()).fill('<b></b>').join('');
+  vs.setAttribute('aria-valuemin',lo());vs.setAttribute('aria-valuemax',NQ-1);vs.setAttribute('aria-valuenow',v);vs.setAttribute('aria-valuetext',ql(Q[v]));
+  lb.innerHTML=(c-26>=48?`<span class="mm" style="left:0">${ql(Q[lo()])}</span>`:'')+(W()-(c+26)>=48?`<span class="mm" style="right:0">${ql(Q[NQ-1])}</span>`:'')+`<span class="se" style="left:${c}px">${ql(Q[v])}</span>`};
+ const apply=e=>{const r=vs.getBoundingClientRect(),i=idx(e.clientX-r.left);if(i!==get()){set(i);render()}};
+ vs.onpointerenter=()=>vs.classList.add('hv');vs.onpointerleave=()=>vs.classList.remove('hv');
+ vs.onpointerdown=e=>{e.preventDefault();vs.focus({preventScroll:true});vs.setPointerCapture(e.pointerId);vs.classList.add('ac');apply(e);vs.onpointermove=apply;vs.onpointerup=vs.onpointercancel=()=>{vs.onpointermove=null;vs.classList.remove('ac')}};
+ vs.onkeydown=e=>{const v=get(),n={ArrowLeft:v-1,ArrowDown:v-1,ArrowRight:v+1,ArrowUp:v+1,Home:lo(),End:NQ-1}[e.key];if(n==null)return;e.preventDefault();const i=Math.max(lo(),Math.min(NQ-1,n));if(i!==v){set(i);render()}};
  addEventListener('resize',render);return {render}};
 
 /* ---------- Synthèse : Sankey ---------- */
 window.buildAll=(s=ST.synthese)=>{const o0=0,o=Q.map(q=>({q}));for(const u of ['mw','nb']){const t={...s,unit:u};for(const m of ['parc','fa','in','out']){const a=agg(t,m,null);a.forEach((v,i)=>o[i][m+'_'+u]=v[0])}}return o};
 window.ALL=buildAll();
-const C={parc:'#62c09a',fa:'#1423dc',in:'#cacfff',ab:'#eb6e3c',ok:'#62c09a',grid:'#dadcfc',ax:'#3b3c45'};
-let unit='mw',i0=ALL.length-8,i1=ALL.length-1;const sel=new Set();
+const C={parc:'#4bc3c3',fa:'#1423dc',in:'#96cd32',ab:'#eb6e3c',ok:'#4bc3c3',grid:'#dadcfc',ax:'#3b3c45'};
+let unit='mw',i0=ALL.length-3,i1=ALL.length-1;const sel=new Set();
 const sp=v=>String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
 const sg=(v,c)=>c+fmt(v);
 const fmt=v=>sp(v)+(unit==='mw'?' MW':' installations');
@@ -407,7 +540,7 @@ const ql=q=>q.replace(/(\d{4})-T(\d)/,'T$2 $1');
 const svg=document.getElementById('c'),tip=document.getElementById('tip');
 const G=j=>{if(j<1||j>=ALL.length)return null;const d=ALL[j],b=ALL[j-1],u=unit;const dP=d['parc_'+u]-b['parc_'+u],o=d['out_'+u],r=Math.max(0,Math.min(dP,o));return {fa:d['fa_'+u],parc:d['parc_'+u],in:d['in_'+u],ok:r,ab:Math.max(0,o-r)}};
 const evo=(j,key)=>{const a=G(j),b=G(j-4);if(!a||!b||!b[key])return '–';const e=(a[key]-b[key])/b[key]*100;const t=Math.abs(e).toFixed(1).replace('.',',')+'\u00a0%';return (e>0?'+':e<0?'−':'')+t};
-const LB={fa:['Projets en attente',C.fa,''],parc:['Parc raccordé',C.parc,''],in:['Nouveaux projets',C.in,'+'],ok:['Raccordés','linear-gradient(90deg,#1423dc,#62c09a)','+'],ab:['Abandonnés',C.ab,'−']};
+const LB={fa:['Projets en attente',C.fa,''],parc:['Parc raccordé',C.parc,''],in:['Nouveaux projets',C.in,'+'],ok:['Raccordés','linear-gradient(90deg,#1423dc,#4bc3c3)','+'],ab:['Abandonnés',C.ab,'−']};
 function ttable(j,keys,note){const g=G(j);if(!g)return '';const q=ql(ALL[j].q),qp=j>=4?ql(ALL[j-4].q):'';
  let h=`<div class="g"><div class="hd"></div><div class="ch">${q}</div><div class="cv">vs ${qp}</div><div class="gap"></div>`;
  keys.forEach((k,n)=>{const [l,c,sgn]=LB[k];if(n)h+='<div class="sep"></div>';h+=`<div class="lb"><span class="sw" style="background:${c}"></span>${l}</div><div>${sgn}${sp(g[k])}${unit==='mw'?'\u00a0MW':''}</div><div>${evo(j,k)}</div>`;});
@@ -418,7 +551,9 @@ function band(x1,a1,b1,x2,a2,b2){const m=(x1+x2)/2;return `M${x1},${a1}C${m},${a
 function pill(x,y,txt,size,anchor){return `<g class="pill" data-x="${x}" data-y="${y}" data-a="${anchor||'middle'}"><rect rx="14.5" ry="14.5" fill="#f6f6fe" fill-opacity=".95" stroke="#daddfc"/><text font-size="15" font-weight="700" fill="#0f1aa4">${txt}</text></g>`}
 
 function draw(){
- const D=ALL.slice(i0,i1+1),n=D.length,W=1320,H=470,L=64,R=8,T=8,AX=34,base=H-AX,lim=80,pb=46;
+ // largeur réelle du conteneur (pleine largeur ou moitié de card côte à côte) : textes à taille constante
+ const sw=svg.getBoundingClientRect().width,W=sw>0?Math.round(sw):1320,H=W<900?400:470;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const D=ALL.slice(i0,i1+1),n=D.length,L=64,R=8,T=8,AX=34,base=H-AX,lim=80,pb=46;
  const zoom=n<=6;
  const P=D.map(d=>d['parc_'+unit]),F=D.map(d=>d['fa_'+unit]),I=D.map(d=>d['in_'+unit]);
  const FL=D.map((_,i)=>G(i0+i)||{ok:0,ab:0});
@@ -427,7 +562,7 @@ function draw(){
  const slot=(W-L-R)/n,cw=Math.min(64,slot*.5),X=i=>L+slot*i+slot/2;
  const fl=[];for(let i=1;i<n;i++)fl.push(I[i],FL[i].ab,FL[i].ok);fl.push(I[0]);
  const vmax=Math.max(...fl),rad=v=>Math.max(4,Math.min(18,18*Math.sqrt(v/vmax)));
- let s=`<defs><linearGradient id="gR" x1="0" x2="1"><stop offset="0" stop-color="#1423dc"/><stop offset="1" stop-color="#62c09a"/></linearGradient><filter id="sh" x="-50%" y="-20%" width="200%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#aeb1b7" flood-opacity=".5"/></filter></defs>`;
+ let s=`<defs><linearGradient id="gR" x1="0" x2="1"><stop offset="0" stop-color="#1423dc"/><stop offset="1" stop-color="#4bc3c3"/></linearGradient><filter id="sh" x="-50%" y="-20%" width="200%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#aeb1b7" flood-opacity=".5"/></filter></defs>`;
  s+=`<rect id="hbg" x="0" y="${T}" width="0" height="${base-T}" fill="none" rx="6"/>`;
  const links=[],dots=[],labs=[];
  const q=i=>ql(D[i].q);
@@ -446,7 +581,7 @@ function draw(){
   ticks.push(0);for(let v=cut?cut:step;Y(v)>=T+14;v+=step)ticks.push(v);
   if(showF){const xt=X(0)-cw/2,w=slot-cw,fT0=Y(tot[0]),ox3=xt-w*.28,oy3=fT0-lim;
    links.push({s:'in',d:stem(xt,fT0,fT0+I[0]*k,ox3,oy3),f:C.in,o:1,g:'in0'});
-   addDot({ci:0,s:'in',r:rad(I[0]),x:ox3,y:oy3,c:C.in,stroke:'#8f99ff',t:ttable(i0,['in']),g:'in0',lab:'+'+sp(I[0])});}
+   addDot({ci:0,s:'in',r:rad(I[0]),x:ox3,y:oy3,c:C.in,stroke:'#5a7b1e',t:ttable(i0,['in']),g:'in0',lab:'+'+sp(I[0])});}
   for(let i=1;i<n;i++){
    const a=i-1,xs=X(a)+cw/2,xt=X(i)-cw/2,w=xt-xs,{ok,ab}=FL[i],j=i0+i;
    if(showP)links.push({s:'parc',d:band(xs,Y(p[a]),base,xt,base-(base-Y(p[a])),base),f:C.parc,o:.2});
@@ -462,7 +597,7 @@ function draw(){
     if(showP){const yR=Y(p[i]);links.push({s:'ok',d:band(xs,y,y+ok*k,xt,yR,yR+ok*k),f:'url(#gR)',o:1,g:'okb'+i,okb:{a,i,xs,xt,t:ttable(j,['ok'],'Estimation : hausse du parc raccordé')}});if(zoom&&vis('ok'))labs.push({pill:1,x:(xs+xt)/2,y:(y+yR)/2+ok*k/2+22,v:'+'+sp(ok)});}
     const ox3=xt-w*.28,oy3=fTi-lim;
     links.push({s:'in',d:stem(xt,fTi,fTi+I[i]*k,ox3,oy3),f:C.in,o:1,g:'in'+i});
-    addDot({ci:i,s:'in',r:rad(I[i]),x:ox3,y:oy3,c:C.in,stroke:'#8f99ff',t:ttable(j,['in']),g:'in'+i,lab:'+'+sp(I[i])});
+    addDot({ci:i,s:'in',r:rad(I[i]),x:ox3,y:oy3,c:C.in,stroke:'#5a7b1e',t:ttable(j,['in']),g:'in'+i,lab:'+'+sp(I[i])});
    }else{ // parc seul : les raccordés arrivent d'en haut dans le parc
     const yR=Y(p[i]),ox3=xt-w*.28,oy3=yR-lim;
     links.push({s:'ok',d:stem(xt,yR,yR+ok*k,ox3,oy3),f:C.ok,o:1,g:'ok'+i});
@@ -476,7 +611,7 @@ function draw(){
   nodes.forEach((d,i)=>{const h=Math.max(d.in,d.ab+d.ok)*k,top=ym-h/2,x=X(i),w=slot-8,j=i0+i;
    s+=`<rect x="${x-2}" y="${top}" width="4" height="${Math.max(h,2)}" rx="2" fill="#dadcfc"/>`;
    if(d.in){const ox=x-w*.3,oy=top-lim;links.push({s:'in',d:stem(x-2,top,top+d.in*k,ox,oy),f:C.in,o:1,g:'in'+i});
-    addDot({ci:-1,s:'in',r:rad(I[i]),x:ox,y:oy,c:C.in,stroke:'#8f99ff',t:ttable(j,['in']),g:'in'+i,lab:'+'+sp(I[i])});}
+    addDot({ci:-1,s:'in',r:rad(I[i]),x:ox,y:oy,c:C.in,stroke:'#5a7b1e',t:ttable(j,['in']),g:'in'+i,lab:'+'+sp(I[i])});}
    if(i<n-1){const o=FL[i+1],jj=i0+i+1;
     if(d.ab){const ox=x+w*.3,oy=top-lim;links.push({s:'ab',d:stem(x+2,top,top+d.ab*k,ox,oy),f:C.ab,o:1,g:'ab'+(i+1)});
      addDot({ci:-1,s:'ab',r:rad(o.ab),x:ox,y:oy,c:C.ab,t:ttable(jj,['ab'],'Estimation : sorties publiées − raccordés'),g:'ab'+(i+1),lab:o.ab>=.5?'−'+sp(o.ab):'0'});}
@@ -491,19 +626,19 @@ function draw(){
  else g+=`<line x1="${L}" x2="${W-R}" y1="${base}" y2="${base}" stroke="${C.grid}"/>`;
  s=g+s;
  s+=links.filter(l=>vis(l.s)).map(l=>`<path class="lk" ${l.g?`data-g="${l.g}"`:''} ${l.okb?`data-okb="${l.g}"`:''} d="${l.d}" fill="${l.f}" fill-opacity="${l.o}"/>`).join('');
- const every=Math.ceil(n/12);
+ const every=Math.ceil(n/Math.max(2,Math.floor((W-L)/110))),lab=i=>i===n-1||(i%every===0&&n-1-i>=every);
  if(cols)D.forEach((d,i)=>{const x=X(i)-cw/2,yP=showP?Y(P[i]):base,yT=Y((showP?P[i]:0)+(showF?F[i]:0)),r=Math.min(6,cw/4);
   const top=`M${x},${yT+r}Q${x},${yT} ${x+r},${yT}L${x+cw-r},${yT}Q${x+cw},${yT} ${x+cw},${yT+r}`;
   s+=`<g class="col" data-i="${i}"><path class="ol" d="M${x},${base}L${x},${yT+r}Q${x},${yT} ${x+r},${yT}L${x+cw-r},${yT}Q${x+cw},${yT} ${x+cw},${yT+r}L${x+cw},${base}" fill="#fff" stroke="#fff" stroke-width="6" filter="url(#sh)"/>`;
   if(showF)s+=`<path d="${top}L${x+cw},${yP}L${x},${yP}Z" fill="${C.fa}"/>`;
   if(showP)s+=showF?`<rect x="${x}" y="${yP}" width="${cw}" height="${base-yP}" fill="${C.parc}"/>`:`<path d="${top}L${x+cw},${base}L${x},${base}Z" fill="${C.parc}"/>`;
   s+=`</g>`;
-  if(i%every===0||i===n-1)s+=pill(X(i),yT-24,sp(showP?P[i]:F[i]));
+  if(lab(i))s+=pill(X(i),yT-24,sp(showP?P[i]:F[i]));
 });
- D.forEach((d,i)=>{if(i%every===0||i===n-1)s+=`<text x="${X(i)}" y="${base+20}" text-anchor="middle" font-size="12" font-weight="600" fill="${C.ax}">${q(i)}</text>`});
+ D.forEach((d,i)=>{if(lab(i))s+=`<text x="${X(i)}" y="${base+20}" text-anchor="middle" font-size="12" font-weight="600" fill="${C.ax}">${q(i)}</text>`});
  if(cols&&cut){const yb=base-pb/2;D.forEach((_,i)=>{const x=X(i)-cw/2-1,w=cw+2;s+=`<path d="M${x},${yb+3} L${x+w},${yb-9} L${x+w},${yb-3} L${x},${yb+9}Z" fill="#fff"/>`});}
  const vd=dots.map((d,k)=>({...d,k})).filter(d=>vis(d.s));
- s+=vd.map(d=>`<circle class="dot" data-g="${d.g}" cx="${d.x}" cy="${d.y}" r="${d.r}" fill="${d.c}" stroke="${d.stroke||'#fff'}" stroke-width="1.5"/>`).join('');
+ s+=vd.map(d=>`<circle class="dot" data-g="${d.g}" cx="${d.x}" cy="${d.y}" r="${d.r}" fill="${d.c}"/>`).join('');
  s+=labs.map(l=>l.pill?pill(l.x,l.y,l.v):`<text x="${l.x}" y="${l.y}" text-anchor="middle" font-size="11" font-weight="400" fill="#3b3c45" paint-order="stroke" stroke="#fff" stroke-width="3">${l.v}</text>`).join('');
  vd.sort((a,b)=>a.x-b.x).forEach((d,m)=>{const x0=m===0?L:(vd[m-1].x+d.x)/2,x1=m===vd.length-1?W-R:(d.x+vd[m+1].x)/2;d.x0=x0;d.x1=x1;
   s+=`<rect class="hz" data-m="${m}" x="${x0}" y="${T}" width="${x1-x0}" height="${base-T}" fill="transparent"/>`;});
@@ -523,10 +658,10 @@ function draw(){
    if(ci>=0){colState(ci,-1);show(e,ttable(i0+ci,colKeys));return;}
    let okp=null;if(showP&&showF&&vis('ok'))for(const l of links){if(!l.okb)continue;const o=l.okb;if(p.x>=o.xs&&p.x<=o.xt){const yA=Y((showP?P[o.a]:0)+F[o.a]),yI=Y((showP?P[o.i]:0)+F[o.i]),yl=yA+(yI-yA)*(p.x-o.xs)/(o.xt-o.xs);if(p.y>yl&&p.y<=base)okp=svg.querySelector(`[data-okb="${l.g}"]`);}}
    if(okp){const o=links.find(l=>l.g===okp.dataset.okb).okb;svg.querySelectorAll('.col').forEach(c=>{const i=+c.dataset.i;c.classList.toggle('muted',i!==o.a&&i!==o.i)});
-    svg.classList.add('dim');okp.classList.add('hl');hbg.setAttribute('x',o.xs+2);hbg.setAttribute('width',o.xt-o.xs-4);hbg.setAttribute('fill',C.ok);hbg.setAttribute('fill-opacity',.14);show(e,o.t);return;}
+    svg.classList.add('dim');okp.classList.add('hl');hbg.setAttribute('x',o.xs+2);hbg.setAttribute('width',o.xt-o.xs-4);show(e,o.t);return;}
    if(!d){tip.style.display='none';return;}
    if(cols)colState(-1,d.ci);svg.classList.add('dim');svg.querySelectorAll(`[data-g="${d.g}"]`).forEach(x=>x.classList.add('hl'));
-   hbg.setAttribute('x',d.x0+2);hbg.setAttribute('width',d.x1-d.x0-4);hbg.setAttribute('fill',d.c);hbg.setAttribute('fill-opacity',d.s==='ab'?.08:.18);show(e,d.t)};
+   hbg.setAttribute('x',d.x0+2);hbg.setAttribute('width',d.x1-d.x0-4);show(e,d.t)};
   z.onmouseleave=()=>{reset();tip.style.display='none'}});
  drawSlider();
  kf();
@@ -539,23 +674,26 @@ window.kf=function(){const d=ALL[i1],u=unit,j=i1-4;const r=d['fa_'+u]/d['parc_'+
  document.getElementById('kfr').textContent=pct(r);document.getElementById('kfr2').textContent=rp==null?'':pct(rp)+' au '+ql(ALL[j].q);
  document.getElementById('kfpl').textContent=u==='mw'?'Puissance raccordée au réseau Enedis':'Installations raccordées au réseau Enedis';
  document.getElementById('kffl').textContent=u==='mw'?'Puissance des projets en attente':'Nombre de projets en attente';};
-const SKS=makeSlider(document.getElementById('sks'),()=>[i0,i1],(a,b)=>{i0=a;i1=b;draw()},2);
+const SKS=makeSlider(document.getElementById('sks'),()=>[i0,i1],(a,b)=>{i0=a;i1=b;draw()},0);
 window.drawSlider=()=>SKS.render();
 document.querySelectorAll('#tags button').forEach(b=>b.onclick=()=>{const s=b.dataset.s;if(s==='all')sel.clear();else{sel.has(s)?sel.delete(s):sel.add(s);if(sel.size===5)sel.clear();}
  document.querySelectorAll('#tags button').forEach(x=>x.classList.toggle('on',x.dataset.s==='all'?sel.size===0:sel.has(x.dataset.s)));draw()});
 // chiffres clés d'ensemble (données non filtrées)
 function overview(){const t={unit:'mw',inj:null,tr:null,sto:null},P=agg(t,'parc',1),F=agg(t,'fa',null),I=agg(t,'in',null),e=NQ-1,sum=a=>a.reduce((x,y)=>x+y,0);
- const pe=sum(P[e]),pp=sum(P[e-4]),gw=v=>v>=1000?(v/1000).toFixed(1).replace('.',','):sp(v),gu=v=>v>=1000?'GW':'MW';
+ const pe=sum(P[e]),pp=sum(P[e-4]),p1=sum(P[e-1]),p5=sum(P[e-5]),gw=v=>v>=1000?(v/1000).toFixed(1).replace('.',','):sp(v),gu=v=>v>=1000?'GW':'MW';
+ // évolution par rapport au trimestre précédent : en % pour les volumes, en points pour les taux
+ const ev=evoTxt,pt=(a,b)=>{const d=a-b;return (d>0.05?'+':d<-0.05?'−':'')+Math.abs(d).toFixed(1).replace('.',',')+' pt'},rate=(a,b)=>b?(a-b)/Math.abs(b)*100:0,qp='vs '+ql(Q[e-1]);
+ const C=[ev(pe,p1),ev(F[e][0],F[e-1][0]),ev(I[e][0],I[e-1][0]),pt(rate(pe,pp),rate(p1,p5)),pt(rate(F[e][0],F[e-4][0]),rate(F[e-1][0],F[e-5][0])),pt(P[e][0]/pe*100,P[e-1][0]/p1*100)];
  const K=[['bolt','Puissance raccordée',gw(pe),gu(pe)],['bolt','Puissance des projets en attente de raccordement',gw(F[e][0]),gu(F[e][0])],['electrical_services','Nouveaux projets',gw(I[e][0]),gu(I[e][0])],
   ['trending_up','Puissance raccordée depuis le '+ql(Q[e-4]),evoTxt(pe,pp).replace(' %',''),'%'],['trending_up','Évolution de la puissance en attente depuis le '+ql(Q[e-4]),evoTxt(F[e][0],F[e-4][0]).replace(' %',''),'%'],['solar_power','Part du solaire dans la puissance raccordée',(P[e][0]/pe*100).toFixed(1).replace('.',','),'%']];
- document.getElementById('kfo').innerHTML=K.map(k=>`<div class="kf"><span class="kic"><span class="ms f">${k[0]}</span></span><div><p>${k[1]}</p><b>${k[2]} <small>${k[3]}</small></b></div></div>`).join('');
+ document.getElementById('kfo').innerHTML=K.map((k,i)=>`<div class="kf"><span class="kic"><span class="ms f">${k[0]}</span></span><div><p>${k[1]}</p><div class="kv"><b>${k[2]} <small>${k[3]}</small></b><span class="kev">${C[i]} ${qp}</span></div></div></div>`).join('');
  document.getElementById('kfoq').textContent='Au '+ql(Q[e]);}
 
 /* ---------- Onglets : graphiques en colonnes ---------- */
 const TRC=['#0f1aa4','#1423dc','#4d59ef','#9ea5f2'];
 const MODC=['#9ea5f2','#1423dc','#070d4f'],INC=['#1d4938','#41a57d','#a6dbc4'],OUTC=['#5d5f68','#aeb1b7','#dee0e3'];
 const u_=(s,mw,nb)=>s.unit==='mw'?mw:nb;
-function VIEWS(tab){const P=tab==='installations';const m=P?'parc':'fa';
+function VIEWS(tab,sv){const P=tab==='installations';const m=P?'parc':'fa';
  const base=s=>P?u_(s,'de la puissance installée','des installations'):u_(s,'de la puissance en attente','des projets en attente');
  const unitTxt=s=>u_(s,' MW',P?'':' projets');
  const cards=(s,items)=>`<div class="kl" style="grid-template-columns:repeat(${items.length},minmax(0,1fr))">`+items.map(x=>`<div class="kc"><b>${x[0]}</b><div class="kn"><strong>${x[1]}<small>${x[2]||''}</small></strong><p>${x[3]||''}</p></div></div>`).join('')+'</div>';
@@ -568,47 +706,175 @@ function VIEWS(tab){const P=tab==='installations';const m=P?'parc':'fa';
   title:P?'Répartition des installations de production raccordées par puissance':'Répartition des projets en attente de raccordement par puissance',
   y:hist.y,series:[3,2,1,0].map(n=>({k:'t'+n,l:TRL[n],c:TRC[n],n})),data:s=>{const a=agg(s,m,3);return (qi,se)=>a[qi][se.n]},
   kpis:(s,qi)=>{const a=agg(s,m,3)[qi],t=a.reduce((x,y)=>x+y,0);return cards(s,[3,2,1,0].map(n=>[TRL[n],sp(a[n]),unitTxt(s),pct(t?a[n]/t*100:0)+' '+base(s)]))}};
- if(P)return [hist,{k:'new',label:'Nouvelles installations raccordées',flow:1,mapTitle:'Carte des nouvelles installations de production raccordées sur le trimestre',rs:se=>({m:'parc',f:r=>r[3]===se.n,delta:1}),
-  title:'Nouvelles installations de production raccordées au réseau par modalité de raccordement',y:s=>u_(s,'Puissance raccordée sur le trimestre, en MW','Installations raccordées sur le trimestre'),
-  series:INJ.map(([k,l],n)=>({k,l,c:MODC[n],n})),data:s=>{const a=agg(s,'parc',2);return (qi,se)=>qi?a[qi][se.n]-a[qi-1][se.n]:0},
-  kpis:(s,qi)=>{const a=agg(s,'parc',2),d=a[qi].map((v,n)=>v-a[qi-1][n]),t=d.reduce((x,y)=>x+y,0),j=qi-4,tp=j>0?a[j].reduce((x,y)=>x+y,0)-a[j-1].reduce((x,y)=>x+y,0):null;
-   return `<div class="kr"><div><b>Nouvelles installations raccordées</b><p>Toutes modalités d’injection : ${sp(d[0])}${unitTxt(s)} en injection totale, ${sp(d[1])}${unitTxt(s)} en surplus, ${sp(d[2])}${unitTxt(s)} sans injection</p></div><div><strong>${t>=0?'+':''}${sp(t)}${unitTxt(s)}</strong><p>raccordés sur le trimestre${tp!=null?' ('+sp(tp)+unitTxt(s)+' au '+ql(Q[j])+')':''}</p></div></div>`}},power];
- return [hist,{k:'io',label:'Entrées et sorties de projets en attente',flow:1,single:1,mapTitle:'Carte des projets en attente, des entrées et des sorties',rs:se=>({m:se.k,f:()=>true}),
+ // Installations raccordées : trois vues (filière, puissance, modalité d'injection), chacune en parc raccordé
+ // ou en nouvelles installations raccordées sur le trimestre (toggle « Installations », état s.ms = 'parc' | 'new')
+ if(P){const N=!!(sv&&sv.ms==='new');
+  const mk=(k,label,idx,field,series,tP,tN,mP,mN)=>({k,label,flow:N?1:0,series,title:N?tN:tP,mapTitle:N?mN:mP,
+   rs:se=>({m:'parc',f:r=>r[field]===se.n,delta:N?1:0}),
+   y:s=>N?u_(s,'Puissance raccordée sur le trimestre, en MW','Installations raccordées sur le trimestre'):u_(s,'Puissance installée en MW','Nombre d’installations'),
+   data:s=>{const a=agg(s,'parc',idx);return N?(qi,se)=>qi?a[qi][se.n]-a[qi-1][se.n]:0:(qi,se)=>a[qi][se.n]},
+   kpis:(s,qi)=>{const a=agg(s,'parc',idx),v=series.map(se=>N?(qi?a[qi][se.n]-a[qi-1][se.n]:0):a[qi][se.n]),t=v.reduce((x,y)=>x+y,0);
+    return cards(s,series.map((se,i)=>[se.l,(N&&v[i]>0?'+':'')+sp(v[i]),unitTxt(s),pct(t?v[i]/t*100:0)+' '+(N?u_(s,'de la puissance raccordée sur le trimestre','des installations raccordées sur le trimestre'):base(s))]))}});
+  return [mk('hist','Filières de production',1,2,FIL.map(([k,l,c],n)=>({k,l,c,n})),
+    'Historique du parc de production raccordé par filière de production','Nouvelles installations de production raccordées par filière de production',
+    'Carte des installations de production raccordées au réseau','Carte des nouvelles installations de production raccordées sur le trimestre'),
+   mk('power','Répartition par puissance',3,4,[3,2,1,0].map(n=>({k:'t'+n,l:TRL[n],c:TRC[n],n})),
+    'Répartition des installations de production raccordées par puissance','Nouvelles installations de production raccordées par puissance',
+    'Carte des installations de production raccordées par puissance','Carte des nouvelles installations de production raccordées sur le trimestre, par puissance'),
+   mk('inj','Modalités d’injection',2,3,INJ.map(([k,l],n)=>({k,l,c:MODC[n],n})),
+    'Parc de production raccordé par modalité d’injection','Nouvelles installations de production raccordées par modalité d’injection',
+    'Carte des installations de production raccordées par modalité d’injection','Carte des nouvelles installations de production raccordées sur le trimestre')]}
+ // Projets en attente : filière, puissance, modalité d'injection, chacune selon le statut (toggle « Statut », s.st) :
+ // en attente (stock), entrées, raccordés, abandonnés (sur le trimestre) ; + entrées et sorties (colonnes, colonnes et flux, Sankey)
+ const st=(sv&&sv.st)||'fa',F=st!=='fa';
+ const STT={fa:['Projets en attente de raccordement','Puissance des projets en attente, en MW','Nombre de projets en attente','des projets en attente'],
+  in:['Entrées de projets en attente de raccordement','Puissance des nouvelles demandes sur le trimestre, en MW','Nouvelles demandes sur le trimestre','des entrées du trimestre'],
+  ok:['Projets raccordés sur le trimestre','Puissance raccordée sur le trimestre, en MW','Projets raccordés sur le trimestre','des raccordements du trimestre'],
+  ab:['Projets abandonnés sur le trimestre','Puissance abandonnée sur le trimestre, en MW','Projets abandonnés sur le trimestre','des abandons du trimestre']}[st];
+ // raccordés et abandonnés estimés par catégorie : hausse du parc plafonnée aux sorties ; le reste des sorties : abandons
+ const meas=(s,idx)=>{if(st==='fa'||st==='in'){const a=agg(s,st,idx);return (qi,n)=>a[qi][n]}
+  const p=agg(s,'parc',idx),o=agg(s,'out',idx);return (qi,n)=>{if(!qi)return 0;const ok=Math.max(0,Math.min(p[qi][n]-p[qi-1][n],o[qi][n]));return st==='ok'?ok:Math.max(0,o[qi][n]-ok)}};
+ const mk=(k,label,idx,field,series,by,mapBy)=>({k,label,flow:F?1:0,series,title:STT[0]+' '+by,mapTitle:'Carte : '+STT[0].charAt(0).toLowerCase()+STT[0].slice(1)+' '+mapBy,
+  rs:se=>st==='fa'||st==='in'?{m:st,f:r=>r[field]===se.n}:{f:r=>r[field]===se.n,calc:(g,i)=>{const ok=Math.max(0,Math.min(g.parc[i]-g.parc0[i],g.out[i]));return st==='ok'?ok:Math.max(0,g.out[i]-ok)}},
+  y:s=>u_(s,STT[1],STT[2]),data:s=>{const m=meas(s,idx);return (qi,se)=>m(qi,se.n)},
+  kpis:(s,qi)=>{const m=meas(s,idx),v=series.map(se=>m(qi,se.n)),t=v.reduce((x,y)=>x+y,0);
+   return cards(s,series.map((se,i)=>[se.l,sp(v[i]),unitTxt(s),pct(t?v[i]/t*100:0)+' '+u_(s,'de la puissance '+STT[3],STT[3])]))}});
+ return [mk('hist','Filières de production',1,2,FIL.map(([k,l,c],n)=>({k,l,c,n})),'par filière de production','par filière'),
+  mk('power','Répartition par puissance',3,4,[3,2,1,0].map(n=>({k:'t'+n,l:TRL[n],c:TRC[n],n})),'par puissance','par puissance'),
+  mk('inj','Modalités d’injection',2,3,INJ.map(([k,l],n)=>({k,l,c:MODC[n],n})),'par modalité d’injection','par modalité d’injection'),
+  {k:'es',label:'Entrées et sorties de projets en attente',flow:1,single:1,mapTitle:'Carte des projets en attente, des entrées et des sorties',
+  rs:se=>se.k==='in'?{m:'in',f:()=>true}:{f:()=>true,calc:(g,i)=>{const ok=Math.max(0,Math.min(g.parc[i]-g.parc0[i],g.out[i]));return se.k==='fr'?g.fa[i]-g.in[i]:se.k==='ok'?ok:Math.max(0,g.out[i]-ok)}},
   title:'Entrées et sorties de projets en attente de raccordement',y:s=>u_(s,'Puissance, en MW','Nombre de projets'),
-  series:[{k:'fa',l:'Projets en attente',c:'#1423dc',col:0},{k:'in',l:'Entrées',c:'#41a57d',col:1},{k:'out',l:'Sorties',c:'#aeb1b7',col:1,neg:1}],
-  data:s=>{const f=agg(s,'fa',null),i=agg(s,'in',null),o=agg(s,'out',null);return (qi,se)=>se.k==='fa'?f[qi][0]:se.k==='in'?i[qi][0]:-o[qi][0]},
-  kpis:(s,qi)=>{const f=agg(s,'fa',null)[qi][0],i=agg(s,'in',null)[qi][0],o=agg(s,'out',null)[qi][0],un=u_(s,' MW',' projets');
-   return cards(s,[['Projets en attente',sp(f),un,'projets en attente au '+ql(Q[qi])],['Entrées',sp(i),un,'nouvelles demandes sur le trimestre'],['Sorties',sp(o),un,'projets sortis sur le trimestre (mis en service ou abandonnés)']])}},
-  power,{k:'iom',label:'Entrées et sorties par modalité',flow:1,single:1,mirror:1,mapTitle:'Carte des entrées et sorties de projets en attente par modalité d’injection',rs:se=>({m:se.m,f:r=>r[3]===se.n}),
-  title:'Entrées et sorties de projets en attente par modalité d’injection',y:s=>u_(s,'Puissance, en MW','Nombre de projets'),
-  series:[...INJ.map(([k,l],n)=>({k:'i'+k,l:'Entrées ('+l.toLowerCase()+')',c:INC[n],n,m:'in'})),...INJ.map(([k,l],n)=>({k:'o'+k,l:'Sorties ('+l.toLowerCase()+')',c:OUTC[n],n,m:'out',neg:1}))],
-  data:s=>{const i=agg(s,'in',2),o=agg(s,'out',2);return (qi,se)=>se.m==='in'?i[qi][se.n]:-o[qi][se.n]},
-  kpis:(s,qi)=>{const i=agg(s,'in',2)[qi],o=agg(s,'out',2)[qi],un=u_(s,' MW',' projets');return cards(s,INJ.map(([k,l],n)=>[l,sp(i[n]),un,'nouvelles demandes, '+sp(o[n])+un+' sorties']))}},
-  {k:'sankey',label:'Parc raccordé et projets en attente',sankey:1}];}
+  // ordre d'empilement : la dernière série positive est en bas (projets déjà en attente), les entrées au-dessus ; sorties sous zéro
+  series:[{k:'in',l:'Entrées du trimestre',c:'#96cd32'},{k:'fr',l:'Projets déjà en attente',c:'#1423dc'},{k:'ok',l:'Raccordés',c:'#4bc3c3',neg:1},{k:'ab',l:'Abandonnés',c:'#eb6e3c',neg:1}],
+  data:s=>{const f=agg(s,'fa',null),i=agg(s,'in',null),o=agg(s,'out',null),p=agg(s,'parc',null),ok=qi=>Math.max(0,Math.min(p[qi][0]-p[qi-1][0],o[qi][0]));
+   return (qi,se)=>se.k==='in'?i[qi][0]:se.k==='fr'?f[qi][0]-i[qi][0]:se.k==='ok'?-ok(qi):-(o[qi][0]-ok(qi))},
+  kpis:(s,qi)=>{const f=agg(s,'fa',null)[qi][0],i=agg(s,'in',null)[qi][0],o=agg(s,'out',null)[qi][0],p=agg(s,'parc',null),ok=Math.max(0,Math.min(p[qi][0]-p[qi-1][0],o)),un=u_(s,' MW',' projets');
+   return cards(s,[['Projets en attente',sp(f),un,'au '+ql(Q[qi])+', entrées comprises'],['Entrées',sp(i),un,'nouvelles demandes sur le trimestre'],['Raccordés',sp(ok),un,'sortis par mise en service (estimation)'],['Abandonnés',sp(o-ok),un,'sortis sans raccordement (estimation)']])}}];}
 
-const THUMB={hist:'<rect x="14" y="30" width="14" height="30" fill="#96cd32"/><rect x="14" y="18" width="14" height="12" fill="#ffc328"/><rect x="40" y="22" width="14" height="38" fill="#96cd32"/><rect x="40" y="8" width="14" height="14" fill="#ffc328"/>',
+const THUMB={flux:'<rect x="8" y="14" width="6" height="22" fill="#1423dc"/><rect x="8" y="40" width="6" height="20" fill="#4bc3c3"/><rect x="56" y="18" width="6" height="22" fill="#1423dc"/><rect x="56" y="44" width="6" height="16" fill="#4bc3c3"/><path d="M14 16C35 16 35 22 56 22V34C35 34 35 30 14 30Z" fill="#1423dc" opacity=".3"/><path d="M14 30C35 30 35 44 56 44V48C35 48 35 36 14 36Z" fill="#4bc3c3" opacity=".6"/><path d="M14 40C35 40 35 48 56 48V60C35 60 35 60 14 60Z" fill="#4bc3c3" opacity=".3"/><rect x="38" y="8" width="6" height="6" fill="#96cd32"/><path d="M44 8C50 8 50 18 56 18V22C50 22 50 14 44 14Z" fill="#96cd32"/>',hist:'<rect x="14" y="30" width="14" height="30" fill="#96cd32"/><rect x="14" y="18" width="14" height="12" fill="#ffc328"/><rect x="40" y="22" width="14" height="38" fill="#96cd32"/><rect x="40" y="8" width="14" height="14" fill="#ffc328"/>',
  new:'<rect x="10" y="14" width="10" height="46" fill="#9ea5f2"/><rect x="25" y="30" width="10" height="30" fill="#9ea5f2"/><rect x="40" y="26" width="10" height="34" fill="#9ea5f2"/><rect x="55" y="28" width="10" height="32" fill="#9ea5f2"/><rect x="10" y="48" width="55" height="12" fill="#1423dc"/>',
  map:'<path d="M18 14l20-6 18 10 4 22-12 18-26 2-10-20z" fill="#4d59ef"/><path d="M30 26l14 2 4 14-14 6-8-10z" fill="#0f1aa4"/>',
  power:'<rect x="14" y="10" width="16" height="50" fill="#9ea5f2"/><rect x="14" y="30" width="16" height="30" fill="#4d59ef"/><rect x="14" y="46" width="16" height="14" fill="#0f1aa4"/><rect x="40" y="18" width="16" height="42" fill="#9ea5f2"/><rect x="40" y="36" width="16" height="24" fill="#4d59ef"/><rect x="40" y="50" width="16" height="10" fill="#0f1aa4"/>',
  io:'<rect x="10" y="12" width="8" height="34" fill="#1423dc"/><rect x="20" y="34" width="8" height="12" fill="#41a57d"/><rect x="20" y="46" width="8" height="10" fill="#aeb1b7"/><rect x="38" y="10" width="8" height="36" fill="#1423dc"/><rect x="48" y="36" width="8" height="10" fill="#41a57d"/><rect x="48" y="46" width="8" height="12" fill="#aeb1b7"/>',
- sankey:'<rect x="10" y="34" width="10" height="26" fill="#1423dc"/><rect x="10" y="48" width="10" height="12" fill="#62c09a"/><rect x="44" y="28" width="10" height="32" fill="#1423dc"/><rect x="44" y="44" width="10" height="16" fill="#62c09a"/><path d="M20 36C32 36 32 30 44 30V44C32 44 32 50 20 50Z" fill="#cacfff"/><circle cx="16" cy="18" r="5" fill="#cacfff"/><circle cx="50" cy="14" r="4" fill="#eb6e3c"/>',
+ sankey:'<rect x="10" y="34" width="10" height="26" fill="#1423dc"/><rect x="10" y="48" width="10" height="12" fill="#4bc3c3"/><rect x="44" y="28" width="10" height="32" fill="#1423dc"/><rect x="44" y="44" width="10" height="16" fill="#4bc3c3"/><path d="M20 36C32 36 32 30 44 30V44C32 44 32 50 20 50Z" fill="#96cd32"/><circle cx="16" cy="18" r="5" fill="#96cd32"/><circle cx="50" cy="14" r="4" fill="#eb6e3c"/>',
  iom:'<rect x="14" y="10" width="14" height="30" fill="#41a57d"/><rect x="14" y="8" width="14" height="6" fill="#1d4938"/><rect x="14" y="40" width="14" height="18" fill="#aeb1b7"/><rect x="40" y="16" width="14" height="24" fill="#41a57d"/><rect x="40" y="40" width="14" height="14" fill="#aeb1b7"/>'};
+THUMB.inj=THUMB.new;THUMB.es=THUMB.io;
 
+// Sankey standard (onglet Projets, vue « Flux des projets ») : tout est représenté en flux, sans empilement ni bulles.
+// Colonnes = trimestres, avec deux nœuds : Projets en attente (en haut) et Parc raccordé (en bas).
+// Entre deux trimestres : nœud source « Nouveaux projets » et nœud puits « Abandonnés », au-dessus des bandes.
+// Flux d'un trimestre au suivant : restés en attente (attente → attente), raccordés (attente → parc), abandonnés (attente → puits),
+// nouveaux projets (source → attente), parc conservé (parc → parc). Raccordés et abandonnés : estimations, comme le Sankey empilé.
+const FXC={fa:'#1423dc',parc:'#4bc3c3',in:'#96cd32',ab:'#eb6e3c'};
+function drawFlux(card,s){const A=buildAll(s),u=s.unit,N=A.length,sv=card.querySelector('svg.fxs'),id=card.id||'fx';
+ if(s.xb==null||s.xb>N-1){s.xb=N-1;s.xa=Math.max(0,N-3)}  // zoom par défaut : 3 trimestres
+ if(!card._sl)card._sl=makeSlider(card.querySelector('.sl'),()=>[s.xa,s.xb],(a,b)=>{s.xa=a;s.xb=b;drawFlux(card,s)},0);card._sl.render();
+ if(!s.fk)s.fk='all';
+ card.querySelector('.ytitle').textContent=u==='mw'?'Puissance (MW)':'Nombre de projets';
+ const sw=sv.getBoundingClientRect().width,W=sw>0?Math.round(sw):1320,H=(W<900?400:440)+(card._xh||0);card._xhUsed=card._xh||0;sv.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const v=(j,m)=>A[j][m+'_'+u],f=x=>sp(x)+(u==='mw'?' MW':''),n=s.xb-s.xa+1,J=i=>s.xa+i;
+ // flux entre j-1 et j
+ const step=j=>{const dP=v(j,'parc')-v(j-1,'parc'),out=v(j,'out'),ok=Math.max(0,Math.min(dP,out));
+  return {ok,ab:Math.max(0,out-ok),fa:Math.max(0,v(j-1,'fa')-out),in:v(j,'in'),parc:Math.max(0,Math.min(v(j-1,'parc'),v(j,'parc')-ok))}};
+ // bords de la période : flux entrants dans le premier trimestre affiché (depuis le précédent) et sortants du dernier (vers le suivant),
+ // dessinés sur une demi-colonne de chaque côté ; les trimestres voisins ne sont pas dessinés, leurs bandes s'estompent vers le bord
+ const hasL=J(0)>=1,hasR=J(n-1)+1<=N-1,i0=hasL?0:1,i1=hasR?n:n-1;
+ const S=[];for(let i=i0;i<=i1;i++)S[i]=step(J(i));  // S[i] : flux de la colonne i-1 vers la colonne i
+ const L=24,R=24,T=34,AX=28,G1=24,G2=14,base=H-AX,eL=hasL?.5:0,eR=hasR?.5:0;
+ const ci=[];for(let i=hasL?-1:0;i<=(hasR?n:n-1);i++)ci.push(i);
+ // rognage du parc raccordé : la base commune des barres (cut) n'est pas dessinée, un fondu de PB px en bas l'indique
+ const minP=Math.min(...ci.map(i=>v(J(i),'parc'))),cm=minP>0?10**Math.floor(Math.log10(minP*.8)):1,cut=minP>0?Math.floor(minP*.8/cm)*cm:0,PB=40;
+ const mx=Math.max(...ci.map(i=>v(J(i),'fa')+v(J(i),'parc')-cut)),my=Math.max(1,...S.filter(Boolean).map(x=>Math.max(x.in,x.ab)));
+ const GE=48,k=(base-T-GE-G2-PB)/(mx+my),slot=(W-L-R)/(n+eL+eR),
+  // largeurs proportionnelles à la place par trimestre : en dézoomant, colonnes et nœuds s'affinent et les flux s'enchaînent
+  cw=Math.max(2,Math.min(W<900?24:32,slot*.35)),nw=Math.max(2,Math.min(12,(slot-cw)*.22)),X=i=>L+slot*(i+eL)+slot/2-cw/2;
+ // nœuds de colonne (calés en bas, parc sous les projets en attente) ; colonnes -1 et n : trimestres voisins, non dessinés
+ const col={};ci.forEach(i=>{const j=J(i),pt=base-PB-(v(j,'parc')-cut)*k,fb=pt-G2;col[i]={j,x:X(i),pt,pb:base,ft:fb-v(j,'fa')*k,fb}});
+ const band=(x1,a1,b1,x2,a2,b2)=>{const m=(x1+x2)/2;return `M${x1},${a1}C${m},${a1} ${m},${a2} ${x2},${a2}L${x2},${b2}C${m},${b2} ${m},${b1} ${x1},${b1}Z`};
+ const on=key=>s.fk==='all'||s.fk===key;
+ const tt=(t,q,val)=>encodeURIComponent(`<div class="mt"><div class="hd">${t} <span>${q}</span></div><div class="rw tot">${val}</div></div>`);
+ let fl='',fe={L:'',R:''},nd='',lb='',hf='',hs='',hn='',ne=0;
+ // chaque forme visible a une zone de survol élargie (contour transparent de 14 px), posée au-dessus : les petites formes se survolent facilement
+ const P=(key,d,fill,op,t,edge)=>{const r=`${id}-e${ne++}`,p=`<path id="${r}" class="fxf ${on(key)?'':'off'}" data-k="${key}" d="${d}" fill="${fill}" fill-opacity="${op}"/>`;
+  if(edge)fe[edge]+=p;else fl+=p;// zones des petits flux (raccordés, entrées, abandons) au-dessus de celles des grandes bandes
+  if(on(key)){const z=`<path class="fxh" d="${d}" data-r="${r}" data-t="${t}"/>`;if(key==='parc'||key==='fa')hf+=z;else hs+=z}};
+ const RN=(key,x,y,h,fill,t,w=nw)=>{const r=`${id}-e${ne++}`,hh=Math.max(1,h);
+  nd+=`<rect id="${r}" class="fxn ${on(key)?'':'off'}" data-k="${key}" x="${x}" y="${y}" width="${w}" height="${hh}" rx="${Math.min(w>nw?6:3,w/2,hh/2)}" fill="${fill}"/>`;
+  if(on(key))hn+=`<rect class="fxh" x="${x}" y="${y}" width="${w}" height="${hh}" data-r="${r}" data-t="${t}"/>`};
+ // pastille de valeur (même style que le Sankey empilé)
+ const PL=(x,y,txt,c)=>{const w=txt.length*7.6+14;lb+=`<g class="fxp"><rect x="${x-w/2}" y="${y-11}" width="${w}" height="22" rx="11" fill="#f6f6fe" fill-opacity=".95" stroke="#daddfc"/><text x="${x}" y="${y+4.5}" text-anchor="middle" fill="${c}">${txt}</text></g>`};
+ for(let i=i0;i<=i1;i++){const a=col[i-1],b=col[i],x=S[i],edge=i===0?'L':i===n?'R':'',x1=a.x+cw,x2=b.x,g=x2-x1,
+   // les bandes entrent sous les coins arrondis des colonnes (rc) et des nœuds (rn) : pas d'interstice blanc
+   rc=Math.min(6,cw/2),rn=Math.min(3,nw/2),X1=x1-rc,X2=x2+rc,q=ql(A[a.j].q)+' → '+ql(A[b.j].q),qb=ql(A[b.j].q);
+  // sorties de « en attente » (trimestre précédent), de haut en bas : abandonnés, restés en attente, raccordés
+  const abY=a.ft,faY=abY+x.ab*k,okY=faY+x.fa*k;
+  // entrées : nouveaux projets puis restés en attente (en attente) ; raccordés puis parc conservé (parc)
+  const inY=b.ft,fa2=b.ft+x.in*k,ok2=b.pt,pc2=b.pt+x.ok*k,okH=Math.max(2,x.ok*k);
+  // entrées et abandons calés 48 px au-dessus des colonnes de projets en attente qu'ils relient
+  const yb=Math.min(a.ft,b.ft)-GE,ax=x1+g*.3,ix=x1+g*.7-nw,abT=yb-x.ab*k,inT=yb-x.in*k;
+  const tAb=tt('Abandonnés',q,'−'+f(x.ab)),tIn=tt('Nouveaux projets',qb,'+'+f(x.in));
+  P('parc',band(X1,a.pt,base,X2,pc2,base),FXC.parc,.28,tt('Parc conservé',q,f(x.parc)),edge);
+  P('fa',band(X1,faY,faY+x.fa*k,X2,fa2,fa2+x.fa*k),FXC.fa,.28,tt('Restés en attente',q,f(x.fa)),edge);
+  P('ok',band(X1,okY,okY+okH,X2,ok2,ok2+okH),`url(#${id}-g)`,.9,tt('Raccordés',q,'+'+f(x.ok)),edge);
+  // abandons : dessinés depuis la colonne d'où ils sortent (pas au bord gauche, au bord droit oui) ; entrées : vers la colonne qu'elles rejoignent (pas au bord droit)
+  if(edge!=='L'){P('ab',band(X1,abY,abY+x.ab*k,ax+rn,abT,yb),FXC.ab,.55,tAb);RN('ab',ax,abT,x.ab*k,FXC.ab,tAb);
+   if(g>=70)lb+=`<text class="fxl" x="${ax+nw/2}" y="${abT-6}" text-anchor="middle" fill="#b8461c">−${sp(x.ab)}</text>`}
+  if(edge!=='R'){P('in',band(ix+nw-rn,inT,yb,X2,inY,inY+x.in*k),FXC.in,.9,tIn);RN('in',ix,inT,x.in*k,FXC.in,tIn);
+   if(g>=70)lb+=`<text class="fxl" x="${ix+nw/2}" y="${inT-6}" text-anchor="middle" fill="#5a7b1e">+${sp(x.in)}</text>`}
+  // valeur des raccordés, au milieu de la bande (entre deux trimestres affichés)
+  if(!edge&&g>=80&&on('ok'))PL((x1+x2)/2,(okY+ok2+x.ok*k)/2,'+'+sp(x.ok),'#2a7e7e')}
+ const every=Math.ceil(n/Math.max(2,Math.floor((W-L-R)/110)));
+ for(let i=0;i<n;i++){const c=col[i],q=ql(A[c.j].q);
+  RN('fa',c.x,c.ft,c.fb-c.ft,FXC.fa,tt('Projets en attente',q,f(v(c.j,'fa'))),cw);
+  RN('parc',c.x,c.pt,c.pb-c.pt,FXC.parc,tt('Parc raccordé',q,f(v(c.j,'parc'))),cw);
+  if(i===n-1||(i%every===0&&n-1-i>=every))lb+=`<text class="fxa" x="${c.x+cw/2}" y="${H-8}" text-anchor="middle">${q}</text>`;
+  // valeurs des stocks (projets en attente, parc raccordé), au milieu des nœuds
+  if(slot>=90||i===n-1||(i%every===0&&n-1-i>=every)){if(on('fa'))PL(c.x+cw/2,(c.ft+c.fb)/2,sp(v(c.j,'fa')),'#0f1aa4');if(on('parc'))PL(c.x+cw/2,c.pt+Math.max(16,(base-PB-c.pt)/2),sp(v(c.j,'parc')),'#2a7e7e')}}
+ // dégradé des raccordés et fondus des bords : identifiants propres à la card (deux Sankeys en flux dans la page)
+ const xl=L+slot*.45,xr=W-R-slot*.45;
+ sv.innerHTML=`<defs><linearGradient id="${id}-g" x1="0" x2="1"><stop offset="0" stop-color="#1423dc"/><stop offset="1" stop-color="#4bc3c3"/></linearGradient>`+
+  `<linearGradient id="${id}-fl" gradientUnits="userSpaceOnUse" x1="${L}" x2="${xl}"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient>`+
+  `<linearGradient id="${id}-fr" gradientUnits="userSpaceOnUse" x1="${xr}" x2="${W-R}"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`+
+  `<mask id="${id}-ml" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="url(#${id}-fl)"/></mask>`+
+  `<linearGradient id="${id}-fv" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${base-PB}" y2="${base}"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`+
+  `<mask id="${id}-mv" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="url(#${id}-fv)"/></mask>`+
+  `<mask id="${id}-mr" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="url(#${id}-fr)"/></mask></defs>`+
+  `<g mask="url(#${id}-mv)"><g mask="url(#${id}-ml)">${fe.L}</g><g mask="url(#${id}-mr)">${fe.R}</g>`+fl+nd+'</g>'+lb+hf+hn+hs;
+ // survol : met en avant le flux ou le nœud survolé ; info-bulle avec la valeur
+ sv.querySelectorAll('.fxh').forEach(h=>{const el=document.getElementById(h.dataset.r);
+  h.onmousemove=e=>{sv.classList.add('hv');el.classList.add('hov');showTip(e,decodeURIComponent(h.dataset.t))};
+  h.onmouseleave=()=>{sv.classList.remove('hv');el.classList.remove('hov');hideTip()}});
+ // légende : isoler un type de flux (nouveau clic : tous)
+ card.querySelectorAll('.fxt button').forEach(b=>{b.classList.toggle('on',b.dataset.k===s.fk);b.onclick=()=>{s.fk=b.dataset.k===s.fk?'all':b.dataset.k;drawFlux(card,s)}})}
 // la card Sankey est unique : elle vit dans la Synthèse et se déplace dans « Projets en attente » quand on y choisit cette vue
 let skHome=null;const sankeyCard=()=>{const c=document.getElementById('c').closest('.card');if(!skHome)skHome={p:c.parentNode,n:c.nextSibling};return c};
 function restoreSankey(){if(!skHome)return;const c=document.getElementById('c').closest('.card');if(c.parentNode!==skHome.p)skHome.p.insertBefore(c,skHome.n)}
-function colChart(tab){const s=ST[tab],host=document.getElementById('cc-'+tab),views=VIEWS(tab),v=views.find(x=>x.k===s.view)||views[0];
+function colChart(tab){const s=ST[tab],host=document.getElementById('cc-'+tab),views=VIEWS(tab,s);let v=views.find(x=>x.k===s.view)||views[0];
  host.querySelector('.vrow').innerHTML=views.map(x=>`<button class="vi ${x.k===v.k?'on':''}" data-v="${x.k}"><span class="pv"><svg width="70" height="70" viewBox="0 0 70 70">${THUMB[x.k]}</svg></span><span class="tx">${x.label}</span></button>`).join('');
  host.querySelector('.vl .lab span').textContent=views.length+' graphiques';
  host.querySelectorAll('.vi').forEach(b=>b.onclick=()=>{s.view=b.dataset.v;s.sel=new Set();colChart(tab)});
- if(v.sankey){host.querySelectorAll('.filters .maponly,.filters .f.sc').forEach(x=>x.hidden=true);host.querySelector('.card').hidden=true;
+ const es=v.k==='es',sx=host.querySelector('.seg.stt');if(sx)sx.closest('.f').hidden=es;
+ if(!es&&(s.rep==='stk'||s.rep==='flux'))s.rep='evo';
+ host.querySelectorAll('.seg.rep button').forEach(b=>{if(b.dataset.v==='stk'||b.dataset.v==='flux')b.hidden=!es;if(b.dataset.v==='evo')b.lastChild.textContent=es?'Colonnes':'Évolution'});
+ if(es)v={...v,sankey:s.rep==='stk'?1:0,flux:s.rep==='flux'?1:0};
+ const fk=document.getElementById('fxk');if(fk)fk.hidden=!(tab==='projets'&&v.flux);document.getElementById('c').closest('.card').hidden=!v.sankey;
+ if(v.sankey){host.querySelectorAll('.maponly').forEach(x=>x.hidden=true);host.querySelectorAll('.seg.rep button').forEach(b=>b.classList.toggle('on',b.dataset.v===s.rep));host.querySelector('.card').hidden=true;
   const sk=sankeyCard();host.appendChild(sk);sk.hidden=false;unit=s.unit;
   if(!avail(TERR)){naCard(sk);return}sk.classList.remove('na');ALL=buildAll(s);draw();return}
- restoreSankey();host.querySelector('.card').hidden=false;host.querySelectorAll('.filters .f.sc').forEach(x=>x.hidden=false);
- const card=host.querySelector('.card'),isMap=s.rep==='map',one=isMap&&v.single;
- host.querySelectorAll('.filters .maponly').forEach(x=>x.hidden=!isMap);
+ if(v.flux){restoreSankey();host.querySelectorAll('.maponly').forEach(x=>x.hidden=true);host.querySelectorAll('.seg.rep button').forEach(b=>b.classList.toggle('on',b.dataset.v===s.rep));host.querySelector('.card').hidden=true;
+  if(!avail(TERR)){naCard(fk);return}fk.classList.remove('na');drawFlux(fk,s);return}
+ restoreSankey();const card=host.querySelector('.card');card.hidden=false;host.querySelectorAll('.filters .f.sc').forEach(x=>x.hidden=false);
  host.querySelectorAll('.seg.rep button').forEach(b=>b.classList.toggle('on',b.dataset.v===s.rep));
- if(v.flow&&s.mq<1)s.mq=1;const pe=host.querySelector('.dd.per');if(pe&&pe._paint)pe._paint();
+ renderView(tab,card,s,v,()=>colChart(tab))}
+// rendu d'une vue (évolution ou carte) dans une card : onglets, et moitiés des cards côte à côte de la Synthèse
+function renderView(key,card,s,v,redraw){card._xhUsed=0;
+ // Synthèse (filtres communs) : le filtre sur la dimension représentée active les color tags correspondants (et inversement)
+ const tgd=s.tagf&&DIMV[v.k],fv=se=>tgd==='inj'?se.k:String(se.n);
+ if(tgd)s.sel=s[tgd]?new Set(v.series.filter(se=>s[tgd].has(fv(se))).map(se=>se.k)):new Set();
+ if(s._root)['fil','tr','inj'].forEach(d=>{const e=s._root.querySelector('.dd.'+d);if(e)e.closest('.f').hidden=DIMV[v.k]===d});const isMap=s.rep==='map',one=isMap&&v.single;
+ card.querySelectorAll('.maponly').forEach(x=>x.hidden=!isMap);
+ s.lo=v.flow?1:0;if(s.mq<s.lo)s.mq=s.lo;const pe=card.querySelector('.vsw');if(pe){if(!pe._sl)pe._sl=makeValueSlider(pe,()=>s.mq,x=>{s.mq=x;redraw()},()=>s.lo||0);if(isMap)pe._sl.render()}
  if(!avail(TERR)){card.querySelector('.ct h2 .t').textContent=isMap?v.mapTitle:v.title;naCard(card);return}
  card.classList.remove('na');card.classList.toggle('ismap',isMap);
  card.querySelectorAll('.sl,.kq,.kpi,.ytitle').forEach(x=>x.style.display=isMap?'none':'');
@@ -617,22 +883,26 @@ function colChart(tab){const s=ST[tab],host=document.getElementById('cc-'+tab),v
  card.querySelector('.ct h2 .t').textContent=isMap?v.mapTitle:v.title;card.querySelector('.ytitle').textContent=v.y(s);
  const vis=k=>s.sel.size===0||s.sel.has(k);
  const tg=card.querySelector('.tags');tg.innerHTML=(one?'':`<button data-s="all" class="${s.sel.size?'':'on'}">${v.series.length>4?'Toutes':'Tous'}</button>`)+v.series.map(x=>`<button data-s="${x.k}" class="${s.sel.has(x.k)?'on':''}"><i style="background:${x.c}"></i>${x.l}</button>`).join('');
- tg.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.s;if(one)s.sel=new Set([k]);else if(k==='all')s.sel.clear();else{s.sel.has(k)?s.sel.delete(k):s.sel.add(k);if(s.sel.size===v.series.length)s.sel.clear()}colChart(tab)});
- if(isMap){drawMap(tab,card,v,v.series.filter(x=>vis(x.k)));return}
+ tg.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.s;if(one)s.sel=new Set([k]);else if(k==='all')s.sel.clear();else{s.sel.has(k)?s.sel.delete(k):s.sel.add(k);if(s.sel.size===v.series.length)s.sel.clear()}redraw()});
+ if(tgd)tg.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.s;let cur=s[tgd]?new Set(s[tgd]):null;
+  if(k==='all')cur=null;else{const val=fv(v.series.find(x=>x.k===k));if(!cur)cur=new Set([val]);else cur.has(val)?cur.delete(val):cur.add(val);if(!cur.size||cur.size===v.series.length)cur=null}
+  s.tagSet(tgd,cur)});
+ if(isMap){drawMap(key,card,v,v.series.filter(x=>vis(x.k)),s);return}
  const val=v.data(s),ser=v.series.filter(x=>vis(x.k));
  // tous les trimestres de la période choisie
  let idx=[];for(let i=Math.max(s.a,v.flow?1:0);i<=s.b;i++)idx.push(i);
- const W=1320,H=420,L=64,R=8,T=12,AX=30,base=H-AX,n=idx.length,ncol=Math.max(...v.series.map(x=>x.col||0))+1;
+ // largeur réelle du conteneur : textes à taille constante, en pleine largeur comme dans une moitié de card
+ const pw=card.querySelector('.plot').getBoundingClientRect().width,W=pw>0?Math.round(pw):1320,H=(W<900?340:420)+(card._xh||0),L=64,R=8,T=12,AX=30,base=H-AX,n=idx.length,ncol=Math.max(...v.series.map(x=>x.col||0))+1;card._xhUsed=card._xh||0;
  const st=idx.map(qi=>{const c=[...Array(ncol)].map(()=>({p:0,ng:0}));ser.forEach(x=>{const y=val(qi,x),cc=c[x.col||0];if(y>=0)cc.p+=y;else cc.ng+=y});return c});
  let mx=Math.max(0,...st.flat().map(c=>c.p)),mn=Math.min(0,...st.flat().map(c=>c.ng));if(mx===mn)mx=1;
  const step=niceStep((mx-mn)/4),top=Math.ceil(mx/step)*step,bot=Math.floor(mn/step)*step,Y=y=>T+(top-y)/(top-bot)*(base-T);
  const slot=(W-L-R)/n,cw=ncol>1?Math.min(40,slot*.3):Math.min(64,slot*.5),gap=ncol>1?4:0,X=(i,c)=>L+slot*i+slot/2-(ncol*cw+(ncol-1)*gap)/2+c*(cw+gap);
  let g='';for(let y=bot;y<=top+1e-9;y+=step){const yy=Y(y);g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="${y===0&&bot<0?'#9ea5f2':'#dadcfc'}"/><text x="${L-8}" y="${yy+4}" text-anchor="end" font-size="11" fill="#3b3c45">${sp(y)}</text>`}
- const every=Math.ceil(n/12);let cols='',defs='';const r=8;
+ const every=Math.ceil(n/Math.max(2,Math.floor((W-L)/100)));let cols='',defs='';const r=8;
  idx.forEach((qi,i)=>{let grp='';for(let c=0;c<ncol;c++){const x=X(i,c);let yp=Y(0),yn=Y(0);const segs=[];
   (v.mirror?ser.filter(z=>(z.col||0)===c):[...ser.filter(z=>(z.col||0)===c)].reverse()).forEach(z=>{const y=val(qi,z);if(y>=0){const h=Y(0)-Y(y);segs.push(`<rect x="${x}" y="${yp-h}" width="${cw}" height="${h}" fill="${z.c}"/>`);yp-=h}});
   ser.filter(z=>(z.col||0)===c).forEach(z=>{const y=val(qi,z);if(y<0){const h=Y(y)-Y(0);segs.push(`<rect x="${x}" y="${yn}" width="${cw}" height="${h}" fill="${z.c}"/>`);yn+=h}});
-  if(!segs.length)continue;const id=`cp${tab}${i}${c}`,rr=Math.min(r,cw/2);
+  if(!segs.length)continue;const id=`cp${key}${i}${c}`,rr=Math.min(r,cw/2);
   const path=`M${x},${yp+rr}Q${x},${yp} ${x+rr},${yp}L${x+cw-rr},${yp}Q${x+cw},${yp} ${x+cw},${yp+rr}L${x+cw},${yn-(yn>Y(0)?rr:0)}`+(yn>Y(0)?`Q${x+cw},${yn} ${x+cw-rr},${yn}L${x+rr},${yn}Q${x},${yn} ${x},${yn-rr}`:`L${x},${yn}`)+'Z';
   defs+=`<clipPath id="${id}"><path d="${yp<Y(0)?path:path}"/></clipPath>`;
   grp+=`<path class="ol" d="${path}" fill="#fff" stroke="#fff" stroke-width="6" filter="url(#sh2)"/><g clip-path="url(#${id})">${segs.join('')}</g>`}
@@ -649,7 +919,7 @@ function colChart(tab){const s=ST[tab],host=document.getElementById('cc-'+tab),v
    showTip(e,h+'</div>')};
   z.onmouseleave=()=>{sv.querySelectorAll('.cg').forEach(c=>c.classList.remove('hov','muted'));hideTip()}});
  card.querySelector('.kq').textContent='Au '+ql(Q[s.b]);card.querySelector('.kpi').innerHTML=v.kpis(s,s.b);
- if(!card._sl)card._sl=makeSlider(card.querySelector('.sl'),()=>[s.a,s.b],(a,b)=>{s.a=a;s.b=b;colChart(tab)},2);card._sl.render();}
+ if(!card._sl)card._sl=makeSlider(card.querySelector('.sl'),()=>[s.a,s.b],(a,b)=>{s.a=a;s.b=b;redraw()},2);card._sl.render();}
 
 
 /* ---------- graphique indisponible (maille non disponible sur cette page) ---------- */
@@ -672,13 +942,17 @@ GEO.dep.features.forEach(rewind);GEO.reg.features.forEach(rewind);
 // (« Nouvelles installations » : différence avec le trimestre précédent)
 function mapAgg(s,v,ser,qi,u,cf,nc){if(qi<0||(v.flow&&qi<1))return null;const o=[...Array(nc)].map(()=>new Float64Array(CUBE.dep.length)),defs=ser.map(se=>v.rs(se));
  for(const r of CUBE.r){const q=r[0];if((q!==qi&&q!==qi-1)||!pass(r,s))continue;
-  for(const d of defs){if((q!==qi&&!d.delta)||!d.f(r))continue;o[cf?cf(r):0][r[1]]+=(q===qi?1:-1)*r[M[d.m]+u]}}
+  for(const d of defs){if(d.calc||(q!==qi&&!d.delta)||!d.f(r))continue;o[cf?cf(r):0][r[1]]+=(q===qi?1:-1)*r[M[d.m]+u]}}
+ defs.forEach(d=>{if(!d.calc)return;const D=CUBE.dep.length,z=()=>new Float64Array(D),b={parc:z(),parc0:z(),fa:z(),in:z(),out:z()};
+  for(const r of CUBE.r){const q=r[0];if((q!==qi&&q!==qi-1)||!pass(r,s)||!d.f(r))continue;
+   if(q===qi){for(const m of ['parc','fa','in','out'])b[m][r[1]]+=r[M[m]+u]}else b.parc0[r[1]]+=r[M.parc+u]}
+  for(let i=0;i<D;i++)o[cf?0:0][i]+=d.calc(b,i)});
  return o}
 // 5 tranches max, bornes entières arrondies (DVZ-180, DV-GEN-040)
 function breaks(vals){const v=vals.filter(x=>x>0).sort((a,b)=>a-b);if(v.length<2)return [];
  const q=p=>v[Math.min(v.length-1,Math.floor(p*v.length))],rnd=x=>{if(x<10)return Math.max(1,Math.round(x));const p=Math.pow(10,Math.floor(Math.log10(x))-1);return Math.max(p,Math.round(x/p/5)*5*p)};
  return [...new Set([.2,.4,.6,.8].map(p=>rnd(q(p))))].sort((a,b)=>a-b).filter(b=>b>v[0]&&b<=v[v.length-1])}
-function drawMap(tab,card,v,ser){const s=ST[tab],qi=s.mq,qp=qi-4,nb=s.unit==='nb',sm=s;
+function drawMap(tab,card,v,ser,s){s=s||ST[tab];const qi=s.mq,qp=qi-4,nb=s.unit==='nb',sm=s;
  const reg=TERR.t==='reg'?TERR.code:TERR.t==='dep'?DEPREG[TERR.code]:null,lvl=reg?'dep':'reg';
  const feats=reg?GEO.dep.features.filter(f=>DEPREG[f.properties.code]===reg):GEO.reg.features;
  const zv=(code,a)=>!a?null:lvl==='dep'?a[DEPI[code]]:(REGD[code]||[]).reduce((x,i)=>x+a[i],0);
@@ -691,20 +965,27 @@ function drawMap(tab,card,v,ser){const s=ST[tab],qi=s.mq,qp=qi-4,nb=s.unit==='nb
  let zs,col,lt,leg,kf,tipRows;
  {const A=mapAgg(sm,v,ser,qi,nb?1:0,null,1),B=mapAgg(sm,v,ser,qp,nb?1:0,null,1),va=A&&A[0],vp=B&&B[0];
   zs=feats.map(f=>({f,c:f.properties.code,n:f.properties.nom,v:zv(f.properties.code,va),p:zv(f.properties.code,vp)}));
-  const br=breaks(zs.map(z=>z.v)),nbin=br.length+1,cols=pickScale(SC,nbin);
+  // échelle de couleurs fixe : calculée sur les valeurs de toutes les périodes (elle ne bouge pas quand on change de trimestre)
+  const ck=JSON.stringify([TERR.t,TERR.code,v.k,v.title,ser.map(x=>x.k),sm.unit,...['fil','inj','tr','sto'].map(k=>sm[k]?[...sm[k]].sort():null)]);
+  if(!card._sc||card._sc.k!==ck){const all=[];for(let q=v.flow?1:0;q<NQ;q++){const X=mapAgg(sm,v,ser,q,nb?1:0,null,1);if(X)feats.forEach(f=>{const x=zv(f.properties.code,X[0]);if(x!=null)all.push(x)})}card._sc={k:ck,all}}
+  const ALLV=card._sc.all;
+  const br=breaks(ALLV),nbin=br.length+1,cols=pickScale(SC,nbin);
   // valeurs négatives (baisse du parc) : échelle divergente, tons orangés (DVZ-094)
-  const mn=Math.min(0,...zs.map(z=>z.v||0)),nb2=mn<0?(()=>{const h=-mn/2,p=Math.pow(10,Math.floor(Math.log10(h)));return [-Math.max(1,Math.round(h/p)*p)]})():null,NEG=[SCALES.Orange[5],SCALES.Orange[1]];
+  const mn=ALLV.reduce((m,x)=>Math.min(m,x),0),nb2=mn<0?(()=>{const h=-mn/2,p=Math.pow(10,Math.floor(Math.log10(h)));return [-Math.max(1,Math.round(h/p)*p)]})():null,NEG=[SCALES.Orange[5],SCALES.Orange[1]];
   col=z=>z.v==null?NOD:z.v<0?(nb2&&z.v<nb2[0]?NEG[0]:NEG[1]):cols[br.filter(b=>z.v>=b).length];
   lt=v.y(sm);
   const ng=mn<0?2:0;
   leg=`<div class="leg" style="height:${(nbin+ng)*40}px">${ng?`<i style="background:${NEG[0]}"></i><i style="background:${NEG[1]}"></i><span style="top:0">${sp(mn)}</span><em style="top:40px"></em><span style="top:40px">${sp(nb2[0])}</span><em style="top:80px"></em>`:''}${cols.map(c=>`<i style="background:${c}"></i>`).join('')}<span style="top:${ng*40}px">0</span>${br.map((b,i)=>`<em style="top:${(i+1+ng)*40}px"></em><span style="top:${(i+1+ng)*40}px">${sp(b)}</span>`).join('')}<span style="top:${(nbin+ng)*40}px">+</span></div>`;
   const kdesc=lt.replace(/,? en MW$/,'')+(ser.length<v.series.length?' – '+ser.map(x=>x.l.toLowerCase()).join(', '):'');
-  kf=lv.map(l=>{const a=tot(l,va),b=tot(l,vp),e=b?(a-b)/b*100:null,ic=e==null||Math.abs(e)<.05?'east':e>0?'north_east':'south_east';
+  // chiffre clé de la maille courante seulement (pas celui des mailles supérieures)
+  kf=lv.slice(-1).map(l=>{const a=tot(l,va),b=tot(l,vp),e=b?(a-b)/b*100:null,ic=e==null||Math.abs(e)<.05?'east':e>0?'north_east':'south_east';
    return `<div class="kfm"><b>${l.nom}</b><p>${kdesc}</p><div class="num"><span class="ar"><span class="ms">${ic}</span></span><strong>${sp(a)}<small>${un}</small></strong></div>${e==null?'':`<p class="ev">${evoTxt(a,b)} entre ${ql(Q[qp])} et ${ql(Q[qi])}</p>`}</div>`}).join('');
   tipRows=z=>`<div class="rw"><span class="sw" style="background:${col(z)}"></span>${z.n} : <b>${sp(z.v)}${un}</b>${z.p!=null?` <span>${evoTxt(z.v,z.p)}</span>`:''}</div>`}
- const proj=d3.geoConicConformal().center([2.454071,46.279229]).parallels([44,49]).fitExtent([[10,10],[W-10,H-10]],{type:'FeatureCollection',features:feats}),path=d3.geoPath(proj);
+ const proj=d3.geoConicConformal().center([2.454071,46.279229]).parallels([44,49]).fitExtent([[0,0],[W,H]],{type:'FeatureCollection',features:feats}),path=d3.geoPath(proj);
+ // cadrage serré sur le territoire (pas de marge autour de la carte)
+ const bb=path.bounds({type:'FeatureCollection',features:feats}),VB=`${bb[0][0]} ${bb[0][1]} ${bb[1][0]-bb[0][0]} ${bb[1][1]-bb[0][1]}`;
  const sel=TERR.t==='dep'?zs.find(z=>z.c===TERR.code):null;
- const svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${card.querySelector('.ct h2 .t').textContent}"><g class="zs">${zs.map((z,i)=>`<path class="z" data-i="${i}" d="${path(z.f)}" fill="${col(z)}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`).join('')}</g>${sel?`<mask id="selout-${tab}"><rect x="-50" y="-50" width="${W+100}" height="${H+100}" fill="#fff"/><path d="${path(sel.f)}" fill="#000"/></mask><path class="gold" d="${path(sel.f)}" fill="none" stroke="${GOLD}" stroke-opacity=".7" stroke-width="16" stroke-linejoin="round" mask="url(#selout-${tab})" pointer-events="none"/>`:''}</svg>`;
+ const svg=`<svg viewBox="${VB}" style="overflow:visible" role="img" aria-label="${card.querySelector('.ct h2 .t').textContent}"><g class="zs">${zs.map((z,i)=>`<path class="z" data-i="${i}" d="${path(z.f)}" fill="${col(z)}" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`).join('')}</g>${sel?`<mask id="selout-${tab}"><rect x="-50" y="-50" width="${W+100}" height="${H+100}" fill="#fff"/><path d="${path(sel.f)}" fill="#000"/></mask><path class="gold" d="${path(sel.f)}" fill="none" stroke="${GOLD}" stroke-opacity=".7" stroke-width="16" stroke-linejoin="round" mask="url(#selout-${tab})" pointer-events="none"/>`:''}</svg>`;
  const plot=card.querySelector('.plot');plot.innerHTML=`<div class="mapw"><div class="mz">${svg}</div><div class="mside"><p class="mq">Au ${ql(Q[qi])}</p><p class="lt">${lt}</p>${leg}${kf}</div></div>`;
  const g=plot.querySelector('.zs');
  g.querySelectorAll('path.z').forEach(p=>{const z=zs[+p.dataset.i];
@@ -718,14 +999,62 @@ function drawMap(tab,card,v,ser){const s=ST[tab],qi=s.mq,qp=qi-4,nb=s.unit==='nb
    const l=ct.querySelector('a');if(l){l.onclick=ev=>{ev.stopPropagation();ct.hidden=true;selectTerr(t)};l.onkeydown=ev=>{if(ev.key==='Enter')l.click()}}}});}
 
 /* ---------- filtres de page ---------- */
-function bindFilters(tab,redraw){const s=ST[tab],root=document.querySelector(`[data-tab="${tab}"] .filters`);
+// root / s : bloc de filtres et état propres (Graph cards du Split view de la Synthèse) ; par défaut, ceux de l'onglet
+function bindFilters(tab,redraw,root,s){s=s||ST[tab];root=root||document.querySelector(`[data-tab="${tab}"] .filters`);
  segm(root.querySelector('.seg.unit'),()=>s.unit,v=>{s.unit=v;redraw()});
- msel(root.querySelector('.dd.sto'),[['o','Avec stockage'],['n','Sans stockage']],()=>s.sto,v=>{s.sto=v},redraw,0,'Avec et sans');
- msel(root.querySelector('.dd.inj'),INJ,()=>s.inj,v=>{s.inj=v},redraw);
- const pe=root.querySelector('.dd.per');if(pe)ssel(pe,Q.map((q,i)=>[i,ql(q)]).reverse(),()=>s.mq,v=>{s.mq=v;redraw()});
+ const AL=s.AL||{};
+ msel(root.querySelector('.dd.sto'),[['o','Avec stockage'],['n','Sans stockage']],()=>s.sto,v=>{s.sto=v},redraw,0,AL.sto||'Avec et sans');
+ msel(root.querySelector('.dd.inj'),INJ,()=>s.inj,v=>{s.inj=v},redraw,0,AL.inj);
+ const mr=root.querySelector('.seg.msr');if(mr)segm(mr,()=>s.ms,v=>{s.ms=v;redraw()});
+ const sx=root.querySelector('.seg.stt');if(sx)segm(sx,()=>s.st,v=>{s.st=v;redraw()});
  const rp=root.querySelector('.seg.rep');if(rp)segm(rp,()=>s.rep,v=>{s.rep=v;redraw()});
- const tr=root.querySelector('.dd.tr');if(tr)msel(tr,[0,1,2,3].map(i=>[String(i),TRL[i]]),()=>s.tr,v=>{s.tr=v},redraw,1);}
-bindFilters('synthese',()=>{unit=ST.synthese.unit;ALL=buildAll();draw()});
+ const fl=root.querySelector('.dd.fil');if(fl)msel(fl,FIL.map(([k,l],n)=>[String(n),l]),()=>s.fil,v=>{s.fil=v},redraw,1,AL.fil);s._root=root;
+ const tr=root.querySelector('.dd.tr');if(tr)msel(tr,[0,1,2,3].map(i=>[String(i),TRL[i]]),()=>s.tr,v=>{s.tr=v},redraw,1,AL.tr);}
+// Synthèse : moitiés des cards côte à côte (parc par filière | Sankey ; carte des nouvelles installations | répartition par puissance),
+// vues de l'onglet Installations raccordées, avec les filtres de la Synthèse ; période par défaut : 8 derniers trimestres, comme le Sankey
+// chaque Graph card a ses propres filtres (Filters slot) : état et bloc de filtres par card ; le Sankey garde ST.synthese
+const SY=[{k:'sy1',view:'hist',ms:'parc',rep:'evo'},{k:'sy3',view:'inj',ms:'new',rep:'map'},{k:'sy4',view:'power',ms:'parc',rep:'evo'}].map(o=>({...o,unit:'mw',fil:null,inj:null,tr:null,sto:null,sel:new Set(),a:Math.max(0,NQ-8),b:NQ-1,mq:NQ-1,lo:0}));
+const syOne=s=>{renderView(s.k,document.getElementById(s.k),s,VIEWS('installations',s).find(x=>x.k===s.view),()=>syOne(s));queueFit()};
+const renderSy=()=>SY.forEach(syOne);
+// Split view : les graphiques prennent toute la hauteur de la plus haute des deux cards (hauteur ajoutée au graphique de la plus courte) ;
+// cards l'une sous l'autre : pas d'ajout. Les vues qui ne s'étirent pas (carte) gardent leur hauteur.
+const RD={sy1:()=>syOne(SY[0]),sy2:()=>drawSy2(),sy3:()=>syOne(SY[1]),sy4:()=>syOne(SY[2])};
+let fitQ=0;window.queueFit=()=>{if(fitQ)return;fitQ=requestAnimationFrame(()=>{fitQ=0;fitSplit()})};
+function fitSplit(){document.querySelectorAll('.spv').forEach(sp=>{if(!sp.offsetParent)return;
+ const cs=[...sp.querySelectorAll(':scope>.gcs>.card')],two=getComputedStyle(sp).gridTemplateColumns.split(' ').length>1;
+ sp.style.alignItems='start';const nat=cs.map(c=>c.parentNode.getBoundingClientRect().height-(c._xhUsed||0));sp.style.alignItems='';
+ const t=Math.max(...nat);cs.forEach((c,i)=>{const x=two?Math.round(t-nat[i]):0;if(Math.abs(x-(c._xh||0))>2){c._xh=x;if(RD[c.id])RD[c.id]()}})})}
+addEventListener('resize',queueFit);
+// Synthèse : Sankey en flux (card sy2) à la place du Sankey empilé, qui reste disponible dans « Projets en attente »
+const drawSy2=()=>{const c=document.getElementById('sy2');if(!avail(TERR)){naCard(c);return}c.classList.remove('na');drawFlux(c,ST.synthese);queueFit()};
+const syAll=()=>{const f=ST.synthese;SY.forEach(o=>{o.unit=f.unit;o.fil=f.fil;o.inj=f.inj;o.tr=f.tr;o.sto=f.sto;o.tagf=1});drawSy2();renderSy()};
+SY.forEach(o=>{o.tagf=1;o.tagSet=(d,v)=>{ST.synthese[d]=v;const dd=document.querySelector('#f-syn .dd.'+d);if(dd&&dd._paint)dd._paint();syAll()}});
+ST.synthese.AL={fil:'Toutes filières',inj:'Tous usages de la production',tr:'Toutes puissances',sto:'Avec et sans stockage'};
+bindFilters('synthese',syAll,document.getElementById('f-syn'));
+// Split view : filtres en mode mobile (Filters Expand). Desktop (≥ 960 px) : liste déroulante sous le champ ; mobile : Modal mobile alignée en bas.
+// Déclencheur : « Options du graphique » (Close) ; si des filtres diffèrent de leur valeur par défaut, libellé au-dessus,
+// résumé « Filtre : valeur, … » et badge du nombre de filtres modifiés (Close filled). Fermeture : ✕ (mobile), Esc, clic en dehors.
+const isMob=()=>matchMedia('(max-width:959px)').matches;
+document.querySelectorAll('.gcs').forEach(g=>{const fx=g.querySelector('.fx');if(!fx)return;const b=fx.querySelector('.fxb'),m=g.querySelector('.mdl'),fl=m.querySelector('.filters');fx.appendChild(m);
+ const vals=()=>[...fl.querySelectorAll(':scope>.f')].map(f=>{const l=f.querySelector('.lab').firstChild.textContent.trim(),o=f.querySelector('.seg button.on'),v=o?o.textContent:f.querySelector('.fld .v').textContent;return[l,v]});
+ const def=vals().map(x=>x[1]);
+ const upd=()=>{const ch=vals().filter((x,i)=>x[1]!==def[i]);fx.classList.toggle('on',ch.length>0);
+  b.querySelector('.v').textContent=ch.length?ch.map(([l,v])=>l+' : '+v.charAt(0).toLowerCase()+v.slice(1)).join(', '):'Options du graphique';
+  const bd=b.querySelector('.bdg');bd.hidden=!ch.length;bd.textContent=ch.length};
+ new MutationObserver(upd).observe(fl,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class']});
+ let last=null;
+ const close=()=>{if(m.hidden)return;closeAll();m.hidden=true;document.documentElement.style.overflow='';b.setAttribute('aria-expanded','false');(last||b).focus()};
+ b.setAttribute('aria-expanded','false');
+ b.onclick=e=>{e.stopPropagation();if(!m.hidden){close();return}last=b;m.setAttribute('aria-modal',String(isMob()));m.hidden=false;if(isMob())document.documentElement.style.overflow='hidden';b.setAttribute('aria-expanded','true');const f=fl.querySelector('button');if(f)f.focus()};
+ m.querySelector('.cls').onclick=close;
+ m.addEventListener('click',e=>{if(!e.target.closest('.mdc,.mdx'))close()});
+ document.addEventListener('click',e=>{if(!m.hidden&&!fx.contains(e.target))close()});
+ // Esc : ferme d'abord une liste déroulante ouverte, sinon la modal
+ document.addEventListener('keydown',e=>{if(e.key!=='Escape'||m.hidden)return;if(m.querySelector('.panel.on'))return;close()},true);
+ // focus maintenu dans la modal (mobile)
+ m.addEventListener('keydown',e=>{if(e.key!=='Tab'||!isMob())return;const t=[...m.querySelectorAll('button,[tabindex="0"]')].filter(x=>x.offsetParent);if(!t.length)return;const a=t[0],z=t[t.length-1];
+  if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}});
+ upd()});
 bindFilters('installations',()=>colChart('installations'));
 bindFilters('projets',()=>colChart('projets'));
 bindMenus(document);
@@ -784,7 +1113,7 @@ window.selectTerr=t=>{if(!t||!avail(t))return;closePanel();const ld=document.get
   setRows();refreshAll();ld.hidden=true},250)};
 function refreshAll(){paintTerr();const na=!avail(TERR);
  const kfs=document.querySelector('.kfs');kfs.classList.toggle('na',na);if(na)naCard(kfs);else overview();
- const sc=document.querySelector('[data-tab="synthese"] .card');if(na)naCard(sc);else{sc.classList.remove('na');ALL=buildAll()}
+ const sc=document.getElementById('c').closest('.card');if(na)naCard(sc);else{sc.classList.remove('na');ALL=buildAll()}
  route()}
 
 /* ---------- menu principal (burger en mobile) ---------- */
@@ -802,7 +1131,27 @@ function route(){const t=(location.hash||'#synthese').slice(1);const tab=NAMES[t
  document.querySelectorAll('[data-tab]').forEach(x=>x.hidden=x.dataset.tab!==tab);
  document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+tab));
  document.getElementById('crumb').textContent=NAMES[tab];closeAll();hideTip();
- if(tab==='synthese'){restoreSankey();unit=ST.synthese.unit;if(avail(TERR)){ALL=buildAll();draw()}}else colChart(tab);}
+ if(tab==='synthese'){restoreSankey();document.getElementById('c').closest('.card').hidden=true;drawSy2();renderSy()}else colChart(tab);}
+// Synthèse : « Voir dans l'onglet » ouvre le même graphique dans son onglet (vue, affichage, représentation)
+const GO={sy1:['installations',{view:'hist',ms:'parc',rep:'evo'}],sy2:['projets',{view:'es',rep:'flux'}],sy3:['installations',{view:'inj',ms:'new',rep:'map'}],sy4:['installations',{view:'power',ms:'parc',rep:'evo'}]};
+Object.entries(GO).forEach(([id,[tab,o]])=>{const a=document.querySelector('#'+id+' .cf .lk2');if(!a)return;a.href='#'+tab;
+ a.innerHTML=`<span class="ms ">bar_chart</span>Voir dans « ${NAMES[tab]} » <span class="ms ">arrow_forward</span>`;
+ a.onclick=e=>{e.preventDefault();Object.assign(ST[tab],o,{sel:new Set()});location.hash=tab;scrollTo(0,0)}});
+// Synthèse : réinitialiser les filtres communs
+document.getElementById('syrst').onclick=()=>{const f=ST.synthese;f.unit='mw';f.fil=f.inj=f.tr=f.sto=null;
+ const r=document.getElementById('f-syn');r.querySelectorAll('.seg.unit button').forEach(b=>b.classList.toggle('on',b.dataset.v==='mw'));
+ r.querySelectorAll('.dd').forEach(d=>d._paint&&d._paint());
+ syAll();syRst()};
+const syRst=()=>{const f=ST.synthese,h=f.unit==='mw'&&!f.fil&&!f.inj&&!f.tr&&!f.sto,el=document.getElementById('syrst');if(el.hidden!==h)el.hidden=h};
+// observe les libellés des filtres (pas le bouton lui-même : pas de boucle)
+new MutationObserver(syRst).observe(document.getElementById('f-syn'),{subtree:true,characterData:true,attributes:true,attributeFilter:['class']});syRst();
+// hauteur de l'en-tête sticky : les filtres de la Synthèse se collent dessous
+const navH=()=>{const n=document.querySelector('header.nav'),cs=getComputedStyle(n);document.documentElement.style.setProperty('--navh',(n.offsetHeight+parseFloat(cs.marginTop)+parseFloat(cs.marginBottom))+'px')};
+const NAV=document.querySelector('header.nav'),SYF=document.getElementById('f-syn');
+const onScroll=()=>{const st=scrollY>4;if(NAV.classList.contains('stk')!==st){NAV.classList.toggle('stk',st);navH()}
+ const h=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--navh'))||0,stuck=!!SYF.offsetParent&&SYF.getBoundingClientRect().top<=h+1&&scrollY>4;
+ if(SYF.classList.contains('stuck')!==stuck)SYF.classList.toggle('stuck',stuck)};
+navH();addEventListener('resize',navH);addEventListener('scroll',onScroll,{passive:true});onScroll();
 addEventListener('hashchange',route);refreshAll();document.getElementById('ld').hidden=true;
 })().catch(e=>{console.error(e);const ld=document.getElementById('ld');ld.hidden=false;ld.innerHTML='Impossible de charger les données du prototype ('+e.message+').'});
 </script>

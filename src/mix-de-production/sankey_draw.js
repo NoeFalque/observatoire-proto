@@ -1,5 +1,7 @@
 function draw(){
- const D=ALL.slice(i0,i1+1),n=D.length,W=1320,H=470,L=64,R=8,T=8,AX=34,base=H-AX,lim=80,pb=46;
+ // largeur réelle du conteneur (pleine largeur ou moitié de card côte à côte) : textes à taille constante
+ const sw=svg.getBoundingClientRect().width,W=sw>0?Math.round(sw):1320,H=W<900?400:470;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const D=ALL.slice(i0,i1+1),n=D.length,L=64,R=8,T=8,AX=34,base=H-AX,lim=80,pb=46;
  const zoom=n<=6;
  const P=D.map(d=>d['parc_'+unit]),F=D.map(d=>d['fa_'+unit]),I=D.map(d=>d['in_'+unit]);
  const FL=D.map((_,i)=>G(i0+i)||{ok:0,ab:0});
@@ -8,7 +10,7 @@ function draw(){
  const slot=(W-L-R)/n,cw=Math.min(64,slot*.5),X=i=>L+slot*i+slot/2;
  const fl=[];for(let i=1;i<n;i++)fl.push(I[i],FL[i].ab,FL[i].ok);fl.push(I[0]);
  const vmax=Math.max(...fl),rad=v=>Math.max(4,Math.min(18,18*Math.sqrt(v/vmax)));
- let s=`<defs><linearGradient id="gR" x1="0" x2="1"><stop offset="0" stop-color="#1423dc"/><stop offset="1" stop-color="#62c09a"/></linearGradient><filter id="sh" x="-50%" y="-20%" width="200%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#aeb1b7" flood-opacity=".5"/></filter></defs>`;
+ let s=`<defs><linearGradient id="gR" x1="0" x2="1"><stop offset="0" stop-color="#1423dc"/><stop offset="1" stop-color="#4bc3c3"/></linearGradient><filter id="sh" x="-50%" y="-20%" width="200%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#aeb1b7" flood-opacity=".5"/></filter></defs>`;
  s+=`<rect id="hbg" x="0" y="${T}" width="0" height="${base-T}" fill="none" rx="6"/>`;
  const links=[],dots=[],labs=[];
  const q=i=>ql(D[i].q);
@@ -27,7 +29,7 @@ function draw(){
   ticks.push(0);for(let v=cut?cut:step;Y(v)>=T+14;v+=step)ticks.push(v);
   if(showF){const xt=X(0)-cw/2,w=slot-cw,fT0=Y(tot[0]),ox3=xt-w*.28,oy3=fT0-lim;
    links.push({s:'in',d:stem(xt,fT0,fT0+I[0]*k,ox3,oy3),f:C.in,o:1,g:'in0'});
-   addDot({ci:0,s:'in',r:rad(I[0]),x:ox3,y:oy3,c:C.in,stroke:'#8f99ff',t:ttable(i0,['in']),g:'in0',lab:'+'+sp(I[0])});}
+   addDot({ci:0,s:'in',r:rad(I[0]),x:ox3,y:oy3,c:C.in,stroke:'#5a7b1e',t:ttable(i0,['in']),g:'in0',lab:'+'+sp(I[0])});}
   for(let i=1;i<n;i++){
    const a=i-1,xs=X(a)+cw/2,xt=X(i)-cw/2,w=xt-xs,{ok,ab}=FL[i],j=i0+i;
    if(showP)links.push({s:'parc',d:band(xs,Y(p[a]),base,xt,base-(base-Y(p[a])),base),f:C.parc,o:.2});
@@ -43,7 +45,7 @@ function draw(){
     if(showP){const yR=Y(p[i]);links.push({s:'ok',d:band(xs,y,y+ok*k,xt,yR,yR+ok*k),f:'url(#gR)',o:1,g:'okb'+i,okb:{a,i,xs,xt,t:ttable(j,['ok'],'Estimation : hausse du parc raccordé')}});if(zoom&&vis('ok'))labs.push({pill:1,x:(xs+xt)/2,y:(y+yR)/2+ok*k/2+22,v:'+'+sp(ok)});}
     const ox3=xt-w*.28,oy3=fTi-lim;
     links.push({s:'in',d:stem(xt,fTi,fTi+I[i]*k,ox3,oy3),f:C.in,o:1,g:'in'+i});
-    addDot({ci:i,s:'in',r:rad(I[i]),x:ox3,y:oy3,c:C.in,stroke:'#8f99ff',t:ttable(j,['in']),g:'in'+i,lab:'+'+sp(I[i])});
+    addDot({ci:i,s:'in',r:rad(I[i]),x:ox3,y:oy3,c:C.in,stroke:'#5a7b1e',t:ttable(j,['in']),g:'in'+i,lab:'+'+sp(I[i])});
    }else{ // parc seul : les raccordés arrivent d'en haut dans le parc
     const yR=Y(p[i]),ox3=xt-w*.28,oy3=yR-lim;
     links.push({s:'ok',d:stem(xt,yR,yR+ok*k,ox3,oy3),f:C.ok,o:1,g:'ok'+i});
@@ -57,7 +59,7 @@ function draw(){
   nodes.forEach((d,i)=>{const h=Math.max(d.in,d.ab+d.ok)*k,top=ym-h/2,x=X(i),w=slot-8,j=i0+i;
    s+=`<rect x="${x-2}" y="${top}" width="4" height="${Math.max(h,2)}" rx="2" fill="#dadcfc"/>`;
    if(d.in){const ox=x-w*.3,oy=top-lim;links.push({s:'in',d:stem(x-2,top,top+d.in*k,ox,oy),f:C.in,o:1,g:'in'+i});
-    addDot({ci:-1,s:'in',r:rad(I[i]),x:ox,y:oy,c:C.in,stroke:'#8f99ff',t:ttable(j,['in']),g:'in'+i,lab:'+'+sp(I[i])});}
+    addDot({ci:-1,s:'in',r:rad(I[i]),x:ox,y:oy,c:C.in,stroke:'#5a7b1e',t:ttable(j,['in']),g:'in'+i,lab:'+'+sp(I[i])});}
    if(i<n-1){const o=FL[i+1],jj=i0+i+1;
     if(d.ab){const ox=x+w*.3,oy=top-lim;links.push({s:'ab',d:stem(x+2,top,top+d.ab*k,ox,oy),f:C.ab,o:1,g:'ab'+(i+1)});
      addDot({ci:-1,s:'ab',r:rad(o.ab),x:ox,y:oy,c:C.ab,t:ttable(jj,['ab'],'Estimation : sorties publiées − raccordés'),g:'ab'+(i+1),lab:o.ab>=.5?'−'+sp(o.ab):'0'});}
@@ -72,19 +74,19 @@ function draw(){
  else g+=`<line x1="${L}" x2="${W-R}" y1="${base}" y2="${base}" stroke="${C.grid}"/>`;
  s=g+s;
  s+=links.filter(l=>vis(l.s)).map(l=>`<path class="lk" ${l.g?`data-g="${l.g}"`:''} ${l.okb?`data-okb="${l.g}"`:''} d="${l.d}" fill="${l.f}" fill-opacity="${l.o}"/>`).join('');
- const every=Math.ceil(n/12);
+ const every=Math.ceil(n/Math.max(2,Math.floor((W-L)/110))),lab=i=>i===n-1||(i%every===0&&n-1-i>=every);
  if(cols)D.forEach((d,i)=>{const x=X(i)-cw/2,yP=showP?Y(P[i]):base,yT=Y((showP?P[i]:0)+(showF?F[i]:0)),r=Math.min(6,cw/4);
   const top=`M${x},${yT+r}Q${x},${yT} ${x+r},${yT}L${x+cw-r},${yT}Q${x+cw},${yT} ${x+cw},${yT+r}`;
   s+=`<g class="col" data-i="${i}"><path class="ol" d="M${x},${base}L${x},${yT+r}Q${x},${yT} ${x+r},${yT}L${x+cw-r},${yT}Q${x+cw},${yT} ${x+cw},${yT+r}L${x+cw},${base}" fill="#fff" stroke="#fff" stroke-width="6" filter="url(#sh)"/>`;
   if(showF)s+=`<path d="${top}L${x+cw},${yP}L${x},${yP}Z" fill="${C.fa}"/>`;
   if(showP)s+=showF?`<rect x="${x}" y="${yP}" width="${cw}" height="${base-yP}" fill="${C.parc}"/>`:`<path d="${top}L${x+cw},${base}L${x},${base}Z" fill="${C.parc}"/>`;
   s+=`</g>`;
-  if(i%every===0||i===n-1)s+=pill(X(i),yT-24,sp(showP?P[i]:F[i]));
+  if(lab(i))s+=pill(X(i),yT-24,sp(showP?P[i]:F[i]));
 });
- D.forEach((d,i)=>{if(i%every===0||i===n-1)s+=`<text x="${X(i)}" y="${base+20}" text-anchor="middle" font-size="12" font-weight="600" fill="${C.ax}">${q(i)}</text>`});
+ D.forEach((d,i)=>{if(lab(i))s+=`<text x="${X(i)}" y="${base+20}" text-anchor="middle" font-size="12" font-weight="600" fill="${C.ax}">${q(i)}</text>`});
  if(cols&&cut){const yb=base-pb/2;D.forEach((_,i)=>{const x=X(i)-cw/2-1,w=cw+2;s+=`<path d="M${x},${yb+3} L${x+w},${yb-9} L${x+w},${yb-3} L${x},${yb+9}Z" fill="#fff"/>`});}
  const vd=dots.map((d,k)=>({...d,k})).filter(d=>vis(d.s));
- s+=vd.map(d=>`<circle class="dot" data-g="${d.g}" cx="${d.x}" cy="${d.y}" r="${d.r}" fill="${d.c}" stroke="${d.stroke||'#fff'}" stroke-width="1.5"/>`).join('');
+ s+=vd.map(d=>`<circle class="dot" data-g="${d.g}" cx="${d.x}" cy="${d.y}" r="${d.r}" fill="${d.c}"/>`).join('');
  s+=labs.map(l=>l.pill?pill(l.x,l.y,l.v):`<text x="${l.x}" y="${l.y}" text-anchor="middle" font-size="11" font-weight="400" fill="#3b3c45" paint-order="stroke" stroke="#fff" stroke-width="3">${l.v}</text>`).join('');
  vd.sort((a,b)=>a.x-b.x).forEach((d,m)=>{const x0=m===0?L:(vd[m-1].x+d.x)/2,x1=m===vd.length-1?W-R:(d.x+vd[m+1].x)/2;d.x0=x0;d.x1=x1;
   s+=`<rect class="hz" data-m="${m}" x="${x0}" y="${T}" width="${x1-x0}" height="${base-T}" fill="transparent"/>`;});
@@ -104,10 +106,10 @@ function draw(){
    if(ci>=0){colState(ci,-1);show(e,ttable(i0+ci,colKeys));return;}
    let okp=null;if(showP&&showF&&vis('ok'))for(const l of links){if(!l.okb)continue;const o=l.okb;if(p.x>=o.xs&&p.x<=o.xt){const yA=Y((showP?P[o.a]:0)+F[o.a]),yI=Y((showP?P[o.i]:0)+F[o.i]),yl=yA+(yI-yA)*(p.x-o.xs)/(o.xt-o.xs);if(p.y>yl&&p.y<=base)okp=svg.querySelector(`[data-okb="${l.g}"]`);}}
    if(okp){const o=links.find(l=>l.g===okp.dataset.okb).okb;svg.querySelectorAll('.col').forEach(c=>{const i=+c.dataset.i;c.classList.toggle('muted',i!==o.a&&i!==o.i)});
-    svg.classList.add('dim');okp.classList.add('hl');hbg.setAttribute('x',o.xs+2);hbg.setAttribute('width',o.xt-o.xs-4);hbg.setAttribute('fill',C.ok);hbg.setAttribute('fill-opacity',.14);show(e,o.t);return;}
+    svg.classList.add('dim');okp.classList.add('hl');hbg.setAttribute('x',o.xs+2);hbg.setAttribute('width',o.xt-o.xs-4);show(e,o.t);return;}
    if(!d){tip.style.display='none';return;}
    if(cols)colState(-1,d.ci);svg.classList.add('dim');svg.querySelectorAll(`[data-g="${d.g}"]`).forEach(x=>x.classList.add('hl'));
-   hbg.setAttribute('x',d.x0+2);hbg.setAttribute('width',d.x1-d.x0-4);hbg.setAttribute('fill',d.c);hbg.setAttribute('fill-opacity',d.s==='ab'?.08:.18);show(e,d.t)};
+   hbg.setAttribute('x',d.x0+2);hbg.setAttribute('width',d.x1-d.x0-4);show(e,d.t)};
   z.onmouseleave=()=>{reset();tip.style.display='none'}});
  drawSlider();
  kf();

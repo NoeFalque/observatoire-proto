@@ -52,7 +52,7 @@ window.selectTerr=t=>{if(!t||!avail(t))return;closePanel();const ld=document.get
   setRows();refreshAll();ld.hidden=true},250)};
 function refreshAll(){paintTerr();const na=!avail(TERR);
  const kfs=document.querySelector('.kfs');kfs.classList.toggle('na',na);if(na)naCard(kfs);else overview();
- const sc=document.querySelector('[data-tab="synthese"] .card');if(na)naCard(sc);else{sc.classList.remove('na');ALL=buildAll()}
+ const sc=document.getElementById('c').closest('.card');if(na)naCard(sc);else{sc.classList.remove('na');ALL=buildAll()}
  route()}
 
 /* ---------- menu principal (burger en mobile) ---------- */

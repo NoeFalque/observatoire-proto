@@ -4,7 +4,7 @@ Prototype fonctionnel de l'Observatoire (Enedis), construit petit à petit, serv
 
 ## Contenu
 
-- `docs/` : le site publié (GitHub Pages, dossier `/docs` de la branche `main`).
+- `docs/` : le site publié sur https://noefalque.github.io/observatoire-proto/ (GitHub Pages, branche `deploy`).
   - `docs/services/mix-de-production/` : service Mix de production (Synthèse avec Sankey, Installations raccordées, Projets en attente ; sélecteur de territoire ; cartes d3-geo).
 - `src/` : sources. Chaque service a son dossier et son `build.py`, qui assemble la page dans `docs/`.
 
